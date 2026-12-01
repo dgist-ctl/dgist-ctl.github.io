@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>설계 문서마저 에이전트가 썼다 — 결과물 대신 무엇을 채점할까 (Vol. 1, No. 7)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #ffffff; --page: #fafbfc; --ink: #1a1a2e; --sub: #4a5568; --muted: #718096;
+    --accent: #002D72; --accent2: #1a4a9b; --accent-soft: #D8E4F4; --line: #dfe5ee;
+    --warn: #7d4e00; --warn-bg: #fff3cd;
+    --good: #2d6a4f; --good-bg: #d8f3dc;
+    --serif: "Noto Serif KR", "Batang", "Nanum Myeongjo", serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    background: var(--page); color: var(--ink); word-break: keep-all;
+    line-height: 1.85;
+  }
+
+  /* 상단 마스트헤드 */
+  .masthead {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .masthead .inner {
+    max-width: 900px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .masthead .brand { font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
+  .masthead .brand small { font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+
+  /* 저널 기사 헤더 */
+  .jband { background: var(--accent); height: 6px; }
+  .hero { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .hero .inner { max-width: 760px; margin: 0 auto; padding: 48px 20px 36px; }
+  .hero .arttype {
+    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 2px;
+    color: var(--accent2); border: 1px solid var(--accent2); border-radius: 3px;
+    padding: 3px 10px; margin-bottom: 18px; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-size: clamp(26px, 4.6vw, 42px); font-weight: 900;
+    line-height: 1.42; margin-bottom: 16px; color: var(--ink);
+  }
+  .hero .lede { font-size: clamp(14px, 1.8vw, 17px); line-height: 1.8; color: var(--sub); max-width: 640px; }
+  .hero .meta {
+    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted); line-height: 1.9;
+  }
+  .hero .meta b { color: var(--accent); }
+
+  /* 본문 컨테이너 */
+  .paper { background: var(--bg); }
+  .article { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* 인페이지 내비 */
+  .toc {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px;
+  }
+  .toc a {
+    font-size: 12.5px; font-weight: 700; color: var(--accent2);
+    background: var(--accent-soft); border-radius: 999px; padding: 6px 13px; text-decoration: none;
+  }
+
+  .policy {
+    background: #fafafa; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 18px; font-size: 12.5px; color: var(--sub); line-height: 1.9; margin: 28px 0;
+  }
+  .policy b { color: var(--accent); }
+
+  /* 섹션 구분자 */
+  .sechead {
+    font-family: var(--serif);
+    margin: 64px 0 8px; padding-bottom: 10px; border-bottom: 2px solid var(--accent);
+    font-size: 15px; font-weight: 700; color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* 30초 요약 */
+  .summary { counter-reset: sm; margin: 20px 0 8px; }
+  .summary .itm {
+    display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eef1f6;
+    font-size: 15px; line-height: 1.8;
+  }
+  .summary .itm::before {
+    counter-increment: sm; content: counter(sm);
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin-top: 4px;
+  }
+  .summary b { color: var(--accent); }
+
+  /* 아이템 기사 */
+  .item { margin: 44px 0 0; }
+  .item .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .item h2 { font-family: var(--serif); font-size: clamp(19px, 2.8vw, 25px); font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+  .hanmadi {
+    border-left: 4px solid var(--accent); background: #f6f9fe;
+    padding: 13px 18px; border-radius: 0 10px 10px 0;
+    font-size: 15px; font-weight: 700; color: var(--accent); line-height: 1.7; margin-bottom: 18px;
+  }
+  .hanmadi::before { content: "한마디"; display: block; font-size: 10.5px; letter-spacing: 2px; opacity: 0.65; margin-bottom: 4px; }
+  .item p.body { font-size: 15.5px; margin-bottom: 16px; }
+  .item p.body b, ul.arrows b { color: var(--accent); }
+
+  ul.arrows { list-style: none; margin: 0 0 16px; }
+  ul.arrows li {
+    font-size: 14.5px; line-height: 1.8; padding: 10px 0 10px 26px;
+    position: relative; border-bottom: 1px solid #f0f3f8;
+  }
+  ul.arrows li:last-child { border-bottom: none; }
+  ul.arrows li::before { content: "►"; position: absolute; left: 2px; top: 12px; color: var(--accent2); font-size: 10px; }
+
+  .caveat {
+    background: #fbfaf3; border: 1px solid #e8e4c9; border-radius: 10px;
+    padding: 12px 17px; font-size: 13.5px; color: var(--warn); line-height: 1.75; margin-bottom: 14px;
+  }
+  .caveat b { font-weight: 800; }
+
+  .src a, .lensbox a, p.body a, ul.arrows a { color: var(--accent2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .src a:hover, .lensbox a:hover { text-decoration-style: solid; }
+  .src { font-size: 12px; color: var(--muted); line-height: 1.75; padding-top: 4px; }
+  .bdg {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-size: 10px; font-weight: 700; margin-right: 4px; vertical-align: 1px;
+  }
+  .bdg.r { background: var(--good-bg); color: var(--good); }
+  .bdg.p { background: #fff3cd; color: var(--warn); }
+  .bdg.x { background: #fde8e8; color: #b03030; }
+  .bdg.o { background: #f1f5f9; color: #4a5568; }
+
+  table.box { border-collapse: collapse; width: 100%; margin: 18px 0 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.box th { background: var(--accent); color: #fff; font-size: 13.5px; padding: 11px 15px; text-align: center; }
+  table.box td { border-top: 1px solid var(--line); font-size: 13.5px; padding: 11px 15px; line-height: 1.75; vertical-align: middle;  text-align: center; }
+  table.box td:first-child { font-weight: 800; color: var(--accent); white-space: nowrap; }
+  table.box td small { color: var(--sub); display: block; margin-top: 6px; }
+  .tablewrap { overflow-x: auto; }
+
+  .lensbox {
+    background: #f8fafd; border: 1px solid var(--line); border-left: 5px solid var(--accent);
+    border-radius: 12px; padding: 22px 26px; margin: 20px 0;
+  }
+  .lensbox h3 { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+  .lensbox p { font-size: 14.5px; line-height: 1.9; margin-bottom: 12px; }
+  .lensbox p:last-child { margin-bottom: 0; }
+  .lensbox b { color: var(--accent); }
+
+  .footer {
+    background: var(--accent); color: rgba(255,255,255,0.85);
+    padding: 40px 20px 48px; text-align: center; font-size: 12.5px; line-height: 2;
+  }
+  .footer b { color: #fff; }
+  .footer a { color: #cfe0f7; }
+
+  .totop {
+    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; box-shadow: 0 4px 14px rgba(0,45,114,0.3);
+  }
+
+  @media (max-width: 640px) {
+    .hero .inner { padding: 52px 18px 44px; }
+    .article { padding: 32px 16px 64px; }
+  }
+</style>
+
+<style id="design-upgrade">
+  /* ===== 디자인 업그레이드 (2026-08-28) — 6개 글로벌 대학 발행물 비교 근거 ===== */
+  :root { --rail: 250px; --col: 720px; --gap: 56px; --ink2: #2b3446; --fog: #f5f7fa; --rule: #d9dee7; }
+  body { line-height: 1.78; }
+
+  /* 마스트헤드: 얇게(THE 56px·Columbia 66px 수준), 아카이브 경로 */
+  .masthead .inner { padding: 9px 20px; max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px); }
+  .masthead .brand { font-size: 12px; letter-spacing: 1.5px; }
+  .masthead .brand small { display: none; }
+  .masthead .crumb { font-size: 12px; color: var(--muted); }
+  .masthead .crumb a { color: var(--accent2); text-decoration: none; font-weight: 700; }
+  .masthead .crumb a:hover { text-decoration: underline; }
+  .masthead .crumb span::before { content: "›"; margin: 0 7px; color: var(--rule); }
+
+  /* 기사 헤더 */
+  .hero .inner { max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px); padding: 44px 20px 30px; }
+  .hero h1 { max-width: 820px; letter-spacing: -0.2px; }
+  .hero .lede { max-width: 680px; font-size: 16px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; }
+  .hero .meta b { font-weight: 700; }
+
+  /* 2단 그리드: 본문 + 우측 레일 */
+  .paper .article {
+    display: grid; grid-template-columns: minmax(0, var(--col)) var(--rail);
+    column-gap: var(--gap); max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px);
+    padding: 36px 20px 72px;
+  }
+  .paper .article > * { grid-column: 1; min-width: 0; }
+  .paper .article > .rail { grid-column: 2; grid-row: 1 / span 600; align-self: start; position: sticky; top: 58px; }
+  .paper .article > .toc { display: none; }
+
+  .rail { font-size: 12.5px; color: var(--sub); }
+  .rail .rlabel { font-size: 10.5px; letter-spacing: 2px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+  .rail nav a {
+    display: block; padding: 6px 0 6px 12px; border-left: 2px solid var(--rule);
+    color: var(--sub); text-decoration: none; line-height: 1.45;
+  }
+  .rail nav a:hover { color: var(--accent); }
+  .rail nav a.on { border-left-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .rail .rbox { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .rail .legend .bdg { margin-right: 6px; }
+  .rail .legend div { margin: 5px 0; line-height: 1.5; }
+  .rail .cite { font-size: 12px; line-height: 1.6; color: var(--ink2); word-break: keep-all; }
+  .rail button.copy {
+    margin-top: 8px; font: inherit; font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--fog); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  .rail button.copy:hover { background: var(--accent-soft); }
+  .rail button.copy:focus-visible, .rail nav a:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+  /* 본문 타이포 */
+  .item p.body { font-size: 16px; line-height: 1.8; }
+  ul.arrows li { font-size: 15px; line-height: 1.78; }
+  .lensbox p { font-size: 15px; line-height: 1.82; }
+  .summary .itm { font-size: 15.5px; line-height: 1.75; }
+  .hanmadi { font-size: 15.5px; }
+
+  /* 시그니처: 여백에 걸린 명조 장부 숫자 */
+  .item { position: relative; }
+  .item .no {
+    position: absolute; left: -76px; top: -6px; width: 60px; height: auto;
+    background: none; color: var(--accent); font-family: var(--serif);
+    font-size: 44px; font-weight: 900; line-height: 1; text-align: right; letter-spacing: -1px;
+  }
+  .sechead { font-size: 14px; letter-spacing: 1.5px; }
+
+  /* 말미(참고문헌·다른 호·구독) */
+  .endmatter { margin-top: 64px; }
+  .endmatter .sechead { margin-top: 44px; }
+  ol.refs { padding-left: 0; list-style: none; counter-reset: ref; }
+  ol.refs li {
+    position: relative; padding: 9px 0 9px 36px; border-bottom: 1px solid #f0f3f8;
+    font-size: 13.5px; line-height: 1.65; color: var(--ink2);
+  }
+  ol.refs li::before {
+    counter-increment: ref; content: counter(ref);
+    position: absolute; left: 0; top: 10px; font-family: var(--serif); font-weight: 700; color: var(--accent);
+  }
+  ol.refs li a { color: var(--accent2); text-decoration: underline dotted; text-underline-offset: 3px; }
+  ol.refs li small { color: var(--muted); margin-left: 6px; }
+  .issues { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .issues a {
+    display: block; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 10px;
+    text-decoration: none; color: var(--ink); background: #fff;
+  }
+  .issues a:hover { border-color: var(--accent2); }
+  .issues .v { font-size: 11px; color: var(--accent2); font-weight: 700; letter-spacing: 0.5px; }
+  .issues .t { font-family: var(--serif); font-size: 14.5px; font-weight: 700; line-height: 1.5; margin-top: 3px; }
+  .subscribe {
+    margin-top: 20px; padding: 18px 22px; background: var(--fog); border: 1px solid var(--rule); border-radius: 10px;
+    font-size: 14px; line-height: 1.7; color: var(--ink2);
+  }
+  .subscribe b { color: var(--accent); }
+  .subscribe a { color: var(--accent2); font-weight: 700; }
+  .totop { display: none; }
+
+  /* 좁은 화면: 레일 접고 칩 내비 sticky */
+  @media (max-width: 1079px) {
+    .paper .article { display: block; max-width: 780px; }
+    .paper .article > .rail { display: none; }
+    .paper .article > .toc { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; position: sticky; top: 44px; z-index: 40; background: rgba(255,255,255,0.97); padding: 8px 0; margin: 0 0 8px; border-bottom: 1px solid var(--rule); }
+    .paper .article > .toc::-webkit-scrollbar { display: none; }
+    .paper .article > .toc a { white-space: nowrap; flex: 0 0 auto; }
+    .item .no { position: static; font-size: 30px; text-align: left; width: auto; margin-bottom: 8px; display: block; }
+  }
+  @media (max-width: 640px) {
+    .issues { grid-template-columns: 1fr; }
+    .hero .meta { gap: 4px 14px; }
+    .masthead .brand { white-space: nowrap; font-size: 11px; letter-spacing: 1px; }
+    .masthead .crumb span { display: none; }
+  }
+
+  /* 인쇄: 내비·레일·CTA 숨기고 링크 URL 노출 */
+  @media print {
+    .masthead, .rail, .toc, .subscribe, .issues, .totop { display: none !important; }
+    body { background: #fff; color: #000; line-height: 1.6; }
+    .paper .article { display: block; max-width: none; padding: 0; }
+    .jband { display: none; }
+    .hero { border: 0; }
+    .footer { background: none; color: #333; padding: 12px 0; }
+    .src a::after, ol.refs a::after { content: " (" attr(href) ")"; font-size: 11px; color: #555; }
+    .item, .lensbox, .caveat, table.box { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+
+<style id="vol6-extra">
+  /* 6호 추가: 배지 2종([기관보고서]·[언론]) · 출발점 박스 · 실전 박스 표 왼쪽 정렬·모바일 쌓기 */
+  .rail .cite { overflow-wrap: anywhere; }  /* 인용문 속 긴 URL이 레일 밖으로 넘쳐 가로 스크롤을 만들던 문제 */
+  .bdg.i { background: #dbeafe; color: #1a4a9b; }
+  .bdg.n { background: #f1f5f9; color: #4a5568; }
+  .trigger {
+    background: #fffbf0; border: 1px solid #eadfc2; border-left: 5px solid #b8860b;
+    border-radius: 12px; padding: 20px 24px; margin: 30px 0 8px;
+  }
+  .trigger h3 { font-family: var(--serif); font-size: 16.5px; font-weight: 700; color: var(--warn); margin-bottom: 10px; }
+  .trigger > p:not(.src) { font-size: 15px; line-height: 1.85; margin-bottom: 12px; }
+  .trigger b { color: var(--warn); }
+  .trigger .src a { color: var(--accent2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .item em, .lensbox em, .summary em, .trigger em, .caveat em { font-style: normal; text-decoration: underline; text-decoration-color: #9fb8dc; text-underline-offset: 3px; }
+  table.box.practical td { vertical-align: top; }
+  table.box.practical td:nth-child(2) { text-align: left; }
+  table.box.practical td:first-child { white-space: normal; min-width: 6.5em; }
+  @media (max-width: 640px) {
+    table.box.practical, table.box.practical tbody, table.box.practical tr, table.box.practical td { display: block; width: 100%; }
+    table.box.practical tr:first-child { display: none; }
+    table.box.practical tr + tr { border-top: 2px solid var(--accent); }
+    table.box.practical td { text-align: left; border-top: 1px solid var(--line); }
+    table.box.practical td:first-child { background: var(--fog); }
+    table.box.practical td:nth-child(3)::before { content: "판단 기준 — "; font-weight: 800; color: var(--accent); }
+    .trigger { padding: 16px 16px; }
+  }
+  @media print { .trigger { break-inside: avoid; } }
+</style>
+
+
+<style id="vol7-extra">
+  /* 7호: 주색 #012169(이 페이지만) · 근거 각주 · 용어 · 2단 대비 · 카드 · 규칙 목록 · 강제 상자 · 축소 상자 */
+  html:root { --accent: #012169; --muted: #5a6478; }  /* html:root = 뒤에 오는 journal.css 의 :root 보다 우선 */  /* --muted: 공통 #718096(3.95:1) → 이 페이지만 약 5.9:1 */
+  .nw { white-space: nowrap; }
+  .jband { background: #012169; }
+  sup.fn { font-size: 11px; line-height: 1; margin-left: 1px; }
+  sup.fn a { color: var(--accent2); text-decoration: none; font-weight: 700; }
+  p.basis { font-size: 12.5px; line-height: 1.65; color: #4a5568; margin: 6px 0 0; scroll-margin-top: 80px; }
+  p.basis b { color: var(--accent); }
+  p.subtitle { font-size: 14px; color: #4a5568; margin: -4px 0 12px; line-height: 1.65; }
+  .glossary { margin: 18px 0 6px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+  .glossary h3 { font-size: 13px; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+  .glossary dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; line-height: 1.6; }
+  .glossary dt { font-weight: 700; color: var(--accent); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 6px; }
+  .compare .col { border: 1px solid #c9d6ea; border-top: 3px solid var(--accent); border-radius: 8px; padding: 12px 14px; background: #fff; }
+  .compare .col h4 { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+  .compare ul { list-style: none; padding: 0; font-size: 14px; line-height: 1.65; }
+  .compare li::before { content: "· "; color: var(--accent2); }
+  .compare-cap { font-weight: 700; color: var(--accent); margin-top: 14px; font-size: 14.5px; }
+  .compare-foot { font-size: 13px; color: #4a5568; margin-bottom: 10px; }
+  table.card { width: 100%; border-collapse: collapse; margin: 10px 0; border: 1px solid #c9d6ea; font-size: 14.5px; }
+  table.card th[scope=col] { background: #e9eef6; color: var(--accent); text-align: left; padding: 7px 10px; }
+  table.card th[scope=row] { width: 9.5em; color: var(--accent); text-align: left; vertical-align: top; padding: 6px 10px; border-top: 1px solid #d8e4f4; white-space: nowrap; }
+  table.card td { padding: 6px 10px; border-top: 1px solid #d8e4f4; line-height: 1.65; }
+  .pbox { background: #f0f6ff; border: 1px solid #d8e4f4; border-radius: 12px; padding: 18px 20px; }
+  .pbox h3 { font-size: 15.5px; color: var(--accent); margin: 16px 0 8px; }
+  .pbox p.lead, .pbox p.note { font-size: 14.5px; line-height: 1.75; margin: 6px 0; }
+  table.opts { width: 100%; border-collapse: collapse; background: #fff; font-size: 14.5px; }
+  table.opts th[scope=row] { width: 8.5em; text-align: left; vertical-align: top; color: var(--accent); padding: 8px 10px; border: 1px solid #d8e4f4; }
+  table.opts td { padding: 8px 12px; border: 1px solid #d8e4f4; line-height: 1.7; }
+  ol.rules { background: #fff; border: 1px solid #9fb8dc; border-radius: 8px; padding: 10px 14px 10px 40px; font-size: 14.5px; line-height: 1.65; }
+  ol.rules li { padding: 4px 0; border-bottom: 1px solid #eef2f8; }
+  ol.rules li:last-child { border-bottom: 0; }
+  ol.rules li small { display: block; color: #4a5568; font-size: 13px; }
+  .pbox p.clauses { font-size: 12.5px; color: #5a6578; margin: 4px 0 10px; padding-top: 4px; border-top: 1px dashed #d8e4f4; }
+  .enforce { background: #fff; border: 1px solid #9fb8dc; border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; line-height: 1.75; margin: 10px 0; }
+  .item.minibox { background: #f7f8fa; border: 1px solid #dde3ec; border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; }
+  .item.minibox h2 { font-size: 18px; }
+  .item.minibox p.body { font-size: 15px; }
+  .contact { margin: 26px 0 0; padding-top: 14px; border-top: 2px solid var(--accent); font-size: 15px; }
+  .contact a { color: var(--accent2); }
+  .policy-bottom { margin-top: 18px; }
+  /* v1.9 */
+  .hero p.sub { font-size: 16px; color: #3b4a66; margin: -4px 0 10px; font-weight: 600; }
+  p.gnote { font-size: 13px; color: #4a5568; background: #f7f8fa; border: 1px solid #dde3ec; border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; line-height: 1.65; }
+  .guide { margin: 18px 0 8px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px; background: #fff; scroll-margin-top: 72px; }
+  .guide h3 { font-size: 16px; color: var(--accent); margin-bottom: 8px; }
+  table.gtab { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.gtab th[scope=col] { background: #e9eef6; color: var(--accent); text-align: left; padding: 7px 9px; border: 1px solid #c9d6ea; }
+  table.gtab td { padding: 8px 9px; border: 1px solid #d8e4f4; line-height: 1.6; vertical-align: top; }
+  table.gtab td a.ty { font-weight: 700; }
+  table.gtab small { display: block; color: #4a5568; font-size: 12.5px; }
+  .guide p.gfoot { font-size: 13.5px; color: #333; margin: 8px 0 0; line-height: 1.7; }
+  .jump { font-size: 14px; margin: 10px 0 0; line-height: 1.9; }
+  .jump b { color: var(--accent); margin-right: 6px; }
+  .glossary h3 small { font-weight: 400; color: #4a5568; letter-spacing: 0; }
+  .endnotes p.basis { border-top: 1px solid #eef2f8; padding-top: 6px; }
+  @media (max-width: 640px) {
+    .compare { grid-template-columns: 1fr; }
+    .glossary dl { grid-template-columns: 1fr; }
+    .glossary dd { margin-bottom: 6px; }
+    table.opts th[scope=row] { width: 6.5em; }
+    table.card th[scope=row] { width: 7.5em; white-space: normal; }
+  }
+</style>
+<!-- journal-layer -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../assets/journal.css">
+<script src="../assets/journal.js" defer></script>
+<!-- /journal-layer -->
+</head>
+<body data-vol="7">
+
+<div class="masthead">
+  <div class="inner">
+    <div class="brand">DGIST CTL · AI 활용 교수법 트렌드 리포트</div>
+    <div class="crumb"><a href="../">아카이브</a><span>Vol. 1, No. 7 (2026년 12월)</span><a href="../en/vol7/" style="margin-left:14px">English</a></div>
+  </div>
+</div>
+
+<div class="jband"></div>
+<div class="hero">
+  <div class="inner">
+    <div class="arttype">Report · 리포트</div>
+    <h1>설계 문서마저 에이전트가 썼다 — 결과물 대신 무엇을 채점할까</h1>
+    <p class="sub">코딩·실험·에세이·문제풀이·연구실 코드 — 과목 유형별 운영 카드 포함</p>
+    <p class="lede">학생이 에이전트를 통제하라고 둔 설계 문서조차 에이전트가 썼다. 결과물 대신 학생이 무엇을 지정하고, 검토하고, 설명할 수 있는지를 채점하자는 제안과 그 근거·한계, DGIST 가이드라인에 맞춘 방침 문구와 채점표, 그리고 대형 코딩·실험·에세이·문제풀이·연구실 코드 과목에 맞춰 바꾼 운영 카드를 정리했다.</p>
+    <div class="meta">
+      <b>AI 활용 교수법 트렌드 리포트</b> · Vol. 1, No. 7 (2026년 12월)<br>
+      발행: DGIST 교수학습센터(CTL) · 문의: ctl@dgist.ac.kr
+    </div>
+  </div>
+</div>
+
+<div class="paper">
+<div class="article">
+    <aside class="rail" aria-label="기사 안내">
+      <div class="rlabel">이 글에서</div>
+      <nav id="railnav"></nav>
+      <div class="rbox">
+        <div class="rlabel">근거 등급</div>
+        <div class="legend">
+          <div><span class="bdg r">[연구]</span>동료심사 연구</div>
+          <div><span class="bdg p">[예비연구]</span>프리프린트</div>
+          <div><span class="bdg i">[기관보고서]</span>기관 발행 보고서</div>
+          <div><span class="bdg o">[공개자료]</span>실무 안내·도구</div>
+        </div>
+      </div>
+      <div class="rbox">
+        <div class="rlabel">이 글 인용하기</div>
+        <div class="cite" id="citetext"></div>
+        <button class="copy" id="copycite" type="button">인용문 복사</button>
+      </div>
+    </aside>
+
+
+    <div class="toc">
+    <a href="#start">내 과목은 어디서 시작할까요</a>
+    <a href="#sec1">① 문제 진단 (1–2)</a>
+    <a href="#sec2">② 설계 원칙 (3–4)</a>
+    <a href="#sec3">③ 실전 박스</a>
+    <a href="#sec4">④ DGIST 적용 (5–6)</a>
+    <a href="#sec5">⑤ 대조 증거 (7–8)</a>
+    <a href="#sec6">⑥ 편집자 렌즈</a>
+  </div>
+
+  <p class="gnote">조항 표기 안내: ‘가.’는 DGIST AI 활용 윤리 가이드라인의 교수자 지침, ‘나.’는 학습자 지침입니다(예: 나. 5.1.1). 가이드라인은 2027-1학기 적용 예정인 공개 전 문서라 원문 링크를 걸지 않았으며, 확정본은 공개 뒤 따로 안내합니다.</p>
+
+  <div class="sechead">30초 요약 — 바쁘시면 여기까지만</div>
+  <div class="summary">
+    <div class="itm"><span><b>과정을 보려고 받는 초안과 기록까지 AI가 쓸 수 있다.</b> 한 대학 소프트웨어 개발 과목 첫 과제에서는 학생이 에이전트를 통제하라고 둔 설계 문서 277건 중 191건(69%, 하한값)이 에이전트가 쓴 것으로 표시된 커밋으로 들어왔다<sup class="fn"><a href="#fn2">[2]</a></sup>. 동료심사 전 원고, 한 과목·한 과제다. 실험의 예비 보고서나 에세이의 개요도 같은 처지일 수 있다(이 호의 해석).</span></div>
+    <div class="itm"><span><b>저자들은 ‘무엇을 내놓았나’ 대신 ‘무엇을 지정하고, 검토하고, 설명할 수 있나’를 채점하라고 권한다.</b> 카네기멜런대(CMU) 17-214는 에이전트를 허용·기대하며 대화 기록을 받고, 스탠퍼드대 CS336은 에이전트에게 ‘조교 역할만’ 하라고 적었다.</span></div>
+    <div class="itm"><span><b>2027-1학기 수업계획서에 바로 쓸 것(실전 박스) — DGIST 가이드라인 세 범주(사용 금지·제한적 사용·사용 허용)에 맞춘 방침 문구, 1쪽 채점표, 저장소 규칙, 디펜스 질문과 운영표.</b> 효과는 검증되지 않은 이 호의 제안이다. 과목 유형별로 바꾼 채점표·디펜스 질문·조교 시간 계산은 바로 아래 ‘내 과목은 어디서 시작’ 표에서 카드로 이어진다.</span></div>
+    <div class="itm"><span><b>주의 — 기록은 조작될 수 있고, 지침 파일은 지켜진다는 보장이 없다.</b> 같은 연구의 18개 팀 중 1팀은 이력을 다시 써 과거 날짜 설계 문서를 넣었다가<sup class="fn"><a href="#fn6">[6]</a></sup> 저장소 밖 GitHub 활동 로그로 드러났다. 그러니 이해는 학생의 설명(디펜스)으로 확인하고 이력은 저장소 설정으로 지킨다. 디펜스는 학습 확인이며 부정행위 확인 절차와 따로 둔다.</span></div>
+    <p class="src">[숫자]는 페이지 끝 ‘근거 각주’의 번호입니다(분모·원문 위치·열람일).</p>
+  </div>
+
+  <div class="guide" id="start">
+    <h3>내 과목은 어디서 시작할까요</h3>
+    <div class="tablewrap"><table class="gtab"><tr><th scope="col">과목 유형</th><th scope="col">먼저 쓰게 할 칸</th><th scope="col">카드</th></tr><tr><td><a class="ty" href="cards/#card-code">대형 코딩 강의</a><small>60명 이상, 과제마다 코딩, 조교 1~2명</small></td><td>마감 전에 올린 설계 문서 초안</td><td><a href="cards/#card-code">카드 보기</a></td></tr><tr><td><a class="ty" href="cards/#card-lab">실험·데이터 분석</a><small>매주 실험 보고서, 2인 1조</small></td><td>실험 전에 낸 예비 보고서의 판정 기준</td><td><a href="cards/#card-lab">카드 보기</a></td></tr><tr><td><a class="ty" href="cards/#card-essay">에세이·발표</a><small>코딩 없음, 초고와 수정본</small></td><td>수업 중에 쓴 논지 한 문장과 개요</td><td><a href="cards/#card-essay">카드 보기</a></td></tr><tr><td><a class="ty" href="cards/#card-problem">문제풀이·계산</a><small>주간 문제 세트와 시험</small></td><td>문제마다 풀이 방향 한 줄</td><td><a href="cards/#card-problem">카드 보기</a></td></tr><tr><td><a class="ty" href="cards/#card-research">연구실 코드</a><small>대학원 연구실 공동 저장소</small></td><td>기능 요구와 확인 방법</td><td><a href="cards/#card-research">카드 보기</a></td></tr></table></div>
+    <p class="gfoot">30명 안팎의 코딩 프로젝트·캡스톤은 대형 코딩 카드 8번 표의 ‘30명’ 줄, ‘전원 디펜스’ 칸을 보시면 됩니다. 조교에게 건넬 디펜스 진행 대본은 모든 과목에 쓰는 공통 카드에 있습니다. <a href="cards/#card-common">공통 카드 — 조교용 디펜스 진행 대본과 첫걸음</a></p>
+    <p class="jump"><b>바로 가기</b><a href="cards/">과목 카드 모음</a> · <a href="#sec3">실전 박스(문구·채점표·저장소 규칙·디펜스)</a> · <a href="#notes">근거 각주</a> · <a href="../en/vol7/">English edition</a></p>
+  </div>
+
+  <div class="glossary"><h3>이 호의 용어 <small>— 모든 과목</small></h3><dl><dt>디펜스(구술 확인)</dt><dd>제출물에 대해 학생이 말로 설명하는 5분 안팎의 짧은 구술 확인. 학위논문 심사와 달리 이해했는지만 본다. 이 호는 ‘디펜스’로 줄여 부르며, 학생에게 보이는 수업계획서에는 ‘디펜스(구술 확인)’처럼 함께 적으시기를 권한다</dd><dt>에이전트와 챗봇</dt><dd>챗봇(대화창 AI)은 답을 글로 돌려주고, 에이전트(Claude Code 등)는 파일을 직접 고치고 명령을 실행해 과제를 끝까지 진행한다</dd><dt>설계 문서(spec)</dt><dd>학생이 AI 에이전트에게 무엇을 만들지, 어떻게 확인할지를 먼저 적어 주는 문서. 다른 과목에서는 실험 예비 보고서, 에세이 논지와 개요, 문제풀이 풀이 방향이 이 자리다</dd><dt>수용 기준</dt><dd>결과가 맞는지 판단하는 구체적 조건(예: ‘빈 입력이면 오류 메시지를 낸다’, 실험이면 판정 기준)</dd><dt>고친 기록</dt><dd>AI 결과나 자기 초안에서 바꾼 곳과 그 이유를 적은 것(채점표 B)</dd><dt>AI 사용 내역</dt><dd>과제 끝에 쓴 도구·쓴 단계·바꾼 부분을 밝히는 칸(채점표 E)</dd><dt>구술 설명</dt><dd>말로 하는 설명과 같은 뜻. 본문은 ‘구술’로, 학생용 방침 문구·채점표·카드·메일은 ‘말로 하는 설명’으로 적었다</dd></dl></div>
+  <div class="glossary"><h3>이 호의 용어 <small>— 코딩 과목</small></h3><dl><dt>저장소·커밋</dt><dd>과제 파일을 모아 둔 곳과, 거기에 남는 변경 하나하나의 기록</dd><dt>작성 주체 줄</dt><dd>커밋 설명 끝에 ‘Agent: none’(직접 씀)이나 ‘Agent: Claude Code’처럼 누가 썼는지 적는 한 줄</dd><dt>브랜치·푸시</dt><dd>작업 줄기(기본 브랜치 = 제출 기준 줄기)와, 내 컴퓨터의 커밋을 GitHub 서버로 올리는 일</dd><dt>강제 푸시</dt><dd>저장소의 커밋 이력을 덮어써 바꾸는 일</dd><dt>보호 규칙</dt><dd>기본 브랜치에 강제 푸시·삭제를 막는 저장소 설정(관리자가 켠다)</dd><dt>AGENTS.md</dt><dd>에이전트가 작업 전에 읽는 규칙 파일. 교수자가 과제 저장소 맨 위에 둔다</dd><dt>transcripts/</dt><dd>학생이 에이전트와 나눈 대화 기록을 넣는 저장소 폴더</dd></dl></div>
+
+  <div class="trigger">
+    <h3>이번 호의 출발점 — “AI가 쓴 보고서를 많이 받았다”</h3>
+    <p>공학 학위 마지막 학년인 한 학생이 개인 블로그에, 지도교수에게서 “AI가 쓴 보고서를 많이 받았다(I've been sent a lot of reports written by AI).”는 말을 들었다고 적었다<sup class="fn"><a href="#fn1">[1]</a></sup>. 과제 문서의 “AI 사용을 적극 권장한다”가 곧 쓰지 않으면 불리하다는 뜻으로 읽혔다고도 했다. <b>한 사람의 경험담이고 과목·대학·나라도 밝히지 않았다.</b> 근거가 아니라 권장 문구가 학생에게 어떻게 읽힐 수 있는지 보여 주는 장면으로만 쓴다(2번).</p>
+    <p class="src">
+      <span class="bdg o">[공개자료]</span>장면: <a href="https://em-online.bearblog.dev/i-can-tell-you-wrote-this-yourself/" target="_blank" rel="noopener">Em, “I can tell you wrote this yourself”, 개인 블로그 (2026. 11. 19.)</a> — 1인 경험담, 장면으로만 씀, 열람 2026. 11. 27. · 발견 경로 GeekNews 37519
+    </p>
+  </div>
+
+  <div class="sechead" id="sec1">① 문제 진단 · When the Agent Writes the Controls</div>
+
+  <div class="item">
+    <div class="no">1</div>
+    <h2>통제용 설계 문서의 69%를 에이전트가 썼다</h2>
+    <p class="subtitle">18개 팀의 설계 문서 277건 중 191건 기준<sup class="fn"><a href="#fn2">[2]</a></sup>. 작성 주체를 밝히지 않은 83건은 에이전트 작성분에 넣지 않은 하한값(분모는 277건 전체)<sup class="fn"><a href="#fn2">[2]</a></sup></p>
+    <div class="hanmadi">학생이 에이전트를 통제하도록 과제가 요구한 문서까지 에이전트가 썼다. 결과물만 보는 채점은 누가 생각하고 누가 확인했는지를 판별하지 못한다.</div>
+    <p class="body">라틴아메리카 한 대학의 ‘AI 지원 소프트웨어 개발’ 선택 과목 첫 과제를 분석한 원고다. 두 명씩 18개 팀(제출 36명)이 앱을 공개하고 코드 10만 줄 이상을 내야 했으며, 설계 문서를 먼저 쓰고 그에 맞춰 개발하는 방식(사양 주도 개발, spec-driven development)을 따르게 했다<sup class="fn"><a href="#fn3">[3]</a></sup>. 설계 문서는 학생이 에이전트에게 무엇을 만들지 정해 주는, 말하자면 <b>학생이 통제권을 쥐라고 둔 장치</b>였다.</p>
+    <p class="body">연구진은 커밋에 붙은 작성 주체 표시(커밋 끝의 ‘Agent:’ 줄, 공동 작성자 줄, 봇 작성자)를 보고 설계 문서의 출처를 집계했다. 설계 문서 277건 가운데 191건(69%)이 에이전트로 표시된 커밋으로 들어왔고, 83건(30%)은 출처를 밝히지 않은 커밋이었다<sup class="fn"><a href="#fn2">[2]</a></sup>. 저자들은 표시가 없다고 사람이 직접 쓴 것은 아니라고 적었다. 69%는 이 83건을 에이전트 작성분에 넣지 않고 집계한 <b>하한값</b>이다<sup class="fn"><a href="#fn2">[2]</a></sup>.</p>
+    <p class="body">학생들의 자기보고도 같은 방향이다. 설문 응답자 33명(제출자의 92%)<sup class="fn"><a href="#fn3">[3]</a></sup>은 프로젝트 아이디어 가운데 자기 기여 비율을 중앙값 50%로, 최종 코드 가운데 자기 기여 비율을 중앙값 20%로 답했다<sup class="fn"><a href="#fn4">[4]</a></sup>. 응답자의 58%는 ‘코드의 어느 부분이든 동료에게 설명할 수 있다’는 문항에 동의하지 않았고, 55%는 ‘에이전트 없이 코드를 고칠 수 있다’는 문항에 동의하지 않았다<sup class="fn"><a href="#fn5">[5]</a></sup>.</p>
+    <p class="body">저자들의 결론은 이렇다. 에이전트와 함께 가르친다면 학생이 무엇을 내놓았는지(what they ship)가 아니라 무엇을 지정하고, 검토하고, 설명할 수 있는지(what students specify, review, and can explain)를 평가하고, 개발 과정은 학생이나 에이전트를 믿고 맡기지 말고 <b>도구로 강제하라</b>(enforce the engineering process with tools).</p>
+    <div class="caveat"><b>해석 한계</b> — 한 대학, 한 과목, 첫 과제 하나다. 동료심사 전 원고(ICSE SEET 투고)이고, 아이디어·코드 기여 비율과 설명 가능 여부는 자기보고다. 저자들도 이 권고의 효과는 다음 개설 때 평가하겠다고 적었다. ‘학생들은 이렇다’로 일반화하지 않고 ‘이런 과제 설계에서 이런 일이 관찰됐다’로 읽어야 한다.</div>
+    <p class="src">
+      <span class="bdg p">[예비연구]</span>출처: <a href="https://arxiv.org/abs/2611.21501" target="_blank" rel="noopener">Pinto et al., arXiv:2611.21501v1 [cs.SE] (2026. 11. 16. 제출, ICSE SEET 투고·심사 전)</a> — 18팀·설문 33명, 열람 2026. 11. 27.
+    </p>
+  </div>
+
+  <div class="item">
+    <div class="no">2</div>
+    <h2>“AI가 쓴 보고서를 많이 받았다” — 권장 문구가 의무처럼 읽힐 때</h2>
+    <div class="hanmadi">‘AI 사용을 권장한다’는 한 줄은 학생에게 ‘써야 불리하지 않다’로 읽힐 수 있다. 무엇을 허용하고 무엇을 채점하는지를 수업계획서에 분명히 적는 편이 낫다.</div>
+    <p class="body">출발점의 필자는 학위 과정에서 가장 힘들었던 수업이 창문 없는 실습실에서 하루 여덟 시간 AI에 프롬프트를 넣으며 보낸 수업이었다고 썼다<sup class="fn"><a href="#fn1">[1]</a></sup>. 이 글이 보여 주는 것은 <b>문구와 기대 사이의 틈</b>이다. 교수자는 선택지를 열어 둔다는 뜻으로 ‘권장’이라 썼어도, 학생은 그것을 채점 기준으로 읽을 수 있다.</p>
+    <p class="body">3번의 CMU 17-214는 이 틈을 반대 방향에서 메운다. 과제에서 에이전트를 “허용하고 기대한다”고 숨김없이 쓰고, 그 대신 무엇을 채점하는지를 함께 적는다.</p>
+    <p class="body"><b>읽는 법</b> 수업계획서의 AI 문구에 허용 여부와 함께, 쓰는 학생과 쓰지 않는 학생이 무엇으로 평가받는지까지 적으면 오해가 줄어들 것이다(실전 박스 1 ‘사용 허용’ 문구의 끝 문장). 문구를 바꿔 오해가 줄었다는 연구는 찾지 못했다.</p>
+    <p class="src">
+      <span class="bdg o">[공개자료]</span>장면: <a href="https://em-online.bearblog.dev/i-can-tell-you-wrote-this-yourself/" target="_blank" rel="noopener">Em, 개인 블로그</a> — 출발점 출처와 같음
+    </p>
+  </div>
+
+  <div class="sechead" id="sec2">② 설계 원칙 · Two Ends of the Spectrum</div>
+
+  <div class="item">
+    <div class="no">3</div>
+    <h2>두 끝 — CMU 17-214는 ‘허용·기대’, 스탠퍼드 CS336은 ‘조교 역할만’</h2>
+    <div class="hanmadi">한쪽은 에이전트가 코드를 써도 된다고 하고 대화 기록을 받는다. 다른 쪽은 에이전트에게 코드를 쓰지 말고 설명으로 도우라고 지시한다. 정반대처럼 보이지만 둘 다 규칙을 공개 문서로 적었다.</div>
+    <p class="body"><b>CMU <span class="nw">17-214/514</span>(2026년 가을)</b> 강의 페이지는 “Agents are allowed and expected on assignments and labs”(과제와 실습에서 에이전트를 허용하고 기대한다)라고 쓴다. 학생은 자기 지시로 에이전트가 만든 모든 것(정확성·라이선스·결과)에 전적으로 책임진다. 상세 정책은 저장소의 모든 것이 에이전트와 함께 만들어졌다고 가정하고, 그 작업을 어떻게 지시하고, 확인하고, 통제했는지를 채점한다고 적는다. 공식 지원 도구는 Claude Code이지만, 대화 기록 전체를 내보낼 수 있는 도구라면 다른 것도 쓸 수 있다. 과제 제출에는 에이전트 대화 원본을 저장소의 transcripts/ 폴더에 커밋해 함께 낸다(공개 저장소인 실습은 제외). 시험, 조교에게 하는 실습 설명, 과제 디펜스에서는 에이전트를 쓸 수 없다.</p>
+    <p class="body"><b>스탠퍼드 CS336</b> 과제 1 저장소의 AGENTS.md는 에이전트에게 직접 말을 건다. 첫 절의 제목은 “Teaching Assistant, Not Solution Generator”(해답 생성기가 아니라 조교)다. 코드·의사코드 작성, 문제 풀이, 과제 빈칸(TODO) 채우기, 학생 코드 수정, 명령 실행, 외부 구현 소개를 금하고, 저수준 프로그래밍 도움·개념 질문·학생 코드 리뷰는 허용한다. 선을 넘는 요청은 거절하고 설명·디버깅 안내로 돌리라고 한다. 과목 전체 정책 문서는 아니다.</p>
+    <p class="compare-cap">같은 질문, 두 개의 답 — 에이전트에게 과제 코드를 맡길 것인가</p>
+    <div class="compare">
+      <div class="col"><h4>CMU <span class="nw">17-214</span> · 허용·기대</h4><ul><li>에이전트가 코드를 써도 된다</li><li>대신 대화 기록을 transcripts/ 에 커밋</li><li>채점 대상은 지시·확인·통제</li><li>시험·실습 설명·디펜스는 금지</li><li>규칙은 학생이 지키는 강의 정책 문서에</li></ul></div>
+      <div class="col"><h4>Stanford CS336 · 조교 역할만</h4><ul><li>에이전트는 코드·해답을 쓰지 않는다</li><li>설명·디버깅 안내·코드 리뷰는 한다</li><li>저수준 도움·개념 질문은 허용</li><li>선을 넘으면 거절하고 설명으로 돌린다</li><li>규칙은 에이전트가 읽는 AGENTS.md에</li></ul></div>
+    </div>
+    <p class="compare-foot">두 과목 모두 공개된 강의 자료이며, 어느 쪽이 학습에 더 나은지 비교한 연구는 찾지 못했다.</p>
+    <ul class="arrows">
+      <li><b>읽는 법</b> 대부분의 과목은 이 두 끝 사이 어딘가에 선다. DGIST 가이드라인의 범주로 옮기면 CS336은 ‘제한적 사용’, CMU는 ‘사용 허용’에 가깝다(CMU의 ‘기대’에 해당하는 범주는 가이드라인에 없다). 어느 쪽을 고르든 학생과 에이전트가 같은 규칙을 볼 수 있게 <b>과제 저장소 안에도 적어 두기</b>를 권한다.</li>
+    </ul>
+    <p class="src">
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://github.com/CMU-17-214/f2026/blob/3e16076b71a25b5b72404d7237712bd6f366b1e8/README.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> Fall 2026 강의 페이지(README.md, 커밋 3e16076, 2026. 11. 24.)</a> — 「Collaboration policy」「Grading」 등, 열람 2026. 11. 27.·11. 30.<br>
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://github.com/CMU-17-214/f2026/blob/974cb0bb20396bbf1205204c283454d32157d6c9/policies.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> Fall 2026 상세 정책(policies.md, 커밋 974cb0b, 2026. 10. 5.)</a> — 「Transcripts」「Privacy」「Cost」 등, 열람 2026. 11. 27.<br>
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://github.com/stanford-cs336/assignment1-basics/blob/6191c1a18088ec6edce02bad4451e445193abb8b/AGENTS.md" target="_blank" rel="noopener">Stanford CS336 assignment1-basics, AGENTS.md(파일 최종 커밋 6191c1a, 2026. 3. 30., MIT)</a> — 과목 전체 정책 아님, 열람 2026. 11. 27.
+    </p>
+  </div>
+
+  <div class="item">
+    <div class="no">4</div>
+    <h2>무엇을 채점하나 — 설계·검토·설명. 대화 기록은 냈는지만 점수에, 내용은 읽고 점검한다</h2>
+    <div class="hanmadi">에이전트가 쓴 코드는 학생의 역량을 보여 주지 않는다. 학생이 직접 쓴 설계 문서 초안, 에이전트 초안에서 바꾼 곳과 그 이유, 그리고 몇 가지 수용 기준을 구술로 설명하는 짧은 디펜스가 채점할 자리다.</div>
+    <p class="body">1번의 저자들은 두 갈래를 내놓는다. 첫째, 에이전트가 손대기 전에 학생이 설계 문서 첫 초안을 커밋하게 하고(‘Agent: none’ 표시), 학생 초안과 최종본의 차이를 평가한다. 둘째, 에이전트가 초안을 쓰는 것을 받아들인다면 대신 검토를 평가한다 — 학생이 에이전트 초안에서 무엇을 왜 바꿨는지 적게 한다. 어느 쪽이든 몇 가지 수용 기준을 구술로 방어하게 하는 디펜스가 학생이 자기가 무엇을 요구했는지 아는지 확인하는 저비용 점검(a cheap check)이라고 했다. 18개 팀 과목에서 나온 저자의 판단이며, 100명 전원이면 이 호 계산으로 약 10시간이 든다(실전 박스 4).</p>
+    <p class="body">CMU 17-214는 대화 기록을 이렇게 다룬다. 강의 페이지에 따르면 기록을 냈는지는 과제 점수의 작은 부분에 들어가지만 기록 자체는 채점하지 않고 표본 점검한다(spot-checked). 상세 정책은 기록의 완성도나 프롬프트·아이디어는 점수로 매기지 않되, 계획 문서·커밋 이력과 함께 과정의 기록으로 읽는다고 적었다. 마지막 과제(6번)를 뺀 과제마다 모든 학생이 면담 시간에 설계 결정 하나를 짧게 구술로 설명하고, 과제 안내에 달리 적지 않으면 완수 여부로 채점받는다.</p>
+    <p class="body">기록을 위조하는 일에는 무거운 등급이 붙는다. 강의 페이지는 대화 기록·감독 기록·설계 결정 기록 같은 과정의 증거를 위조하는 것을 코드를 표절하는 것과 같은 등급의 위반(the same severity as copying code)으로 정했다. DGIST에서 위반 처리는 학칙·징계 규정을 따르므로, 수업계획서에는 ‘과정 기록 위조는 표절과 같게 처리한다’처럼 과목 방침으로 적을 수 있다.</p>
+    <p class="body"><b>읽는 법</b> 채점의 중심이 결과물에서 학생이 직접 한 판단으로 옮겨 간다. 설계 문서 초안은 학생이 무엇을 원했는지를, 바꾼 곳과 이유는 무엇을 확인했는지를, 디펜스는 이해했는지를 보여 준다. 대화 기록은 그 셋을 묻기 위한 재료다(채점표는 실전 박스 2).</p>
+    <div class="caveat"><b>해석 한계</b> — 두 갈래와 디펜스는 저자들의 권고이며 효과를 측정한 결과가 아니다. CMU 정책도 학기 중인 공개 문서이고 학습성과가 보고되지 않았다. 강의 페이지는 11월에도 고쳐졌다(이 호는 11. 24. 커밋판, 11. 27. 열람·11. 30. 재확인).</div>
+    <p class="src">
+      <span class="bdg p">[예비연구]</span>출처: <a href="https://arxiv.org/abs/2611.21501" target="_blank" rel="noopener">Pinto et al., arXiv:2611.21501v1</a> — 1번 출처와 같음<br>
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://github.com/CMU-17-214/f2026/blob/3e16076b71a25b5b72404d7237712bd6f366b1e8/README.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> 강의 페이지(README.md)</a> — 3번 출처와 같음<br>
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://github.com/CMU-17-214/f2026/blob/974cb0bb20396bbf1205204c283454d32157d6c9/policies.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> 상세 정책(policies.md)</a> — 3번 출처와 같음
+    </p>
+  </div>
+
+  <div class="sechead" id="sec3">③ 실전 적용 박스 · Ready for the Spring 2027 Syllabus</div>
+  <div class="item">
+    <h2>2027-1학기 수업 준비에 바로 쓰는 네 가지 — 방침 문구, 1쪽 채점표, 저장소 규칙과 설정, 디펜스 질문과 운영표</h2>
+    <div class="pbox">
+      <p class="lead">CMU <span class="nw">17-214</span>·스탠퍼드 CS336·1번 연구의 권고와 DGIST 가이드라인을 이 호가 재구성한 제안입니다. <b>효과는 검증되지 않았습니다.</b> 과목 유형별로 바꾼 채점표·디펜스 질문·조교 시간 계산은 <a href="https://dgist-ctl.github.io/trend/vol7/cards/">과목 카드</a>에 있습니다.</p>
+      <h3>1. 수업계획서 AI 방침 문구 — DGIST 가이드라인의 세 범주 중 하나를 고르십시오</h3>
+      <p class="note">2027-1학기 적용 예정인 DGIST AI 활용 윤리 가이드라인은 수업계획서의 ‘학습 윤리’ 또는 ‘교과 정책(방침)’ 칸에 AI 활용 범위(사용 금지·제한적 사용·사용 허용)와 사용 사실을 밝히는 방법을 적기를 권장합니다(의무는 아님). 고르는 기준은 학습 목표입니다 — 직접 하는 능력이 목표면 1·2, AI를 지시하고 확인하는 능력이 목표면 3. [ ] 칸은 채우고, 괄호 속 ‘코딩 과목’ 보충은 과목에 맞게 지우거나 남기십시오(다른 과목의 보충 예는 과목 카드 2번 칸).</p>
+      <div class="tablewrap"><table class="opts"><tr><th scope="row">1. 사용 금지</th><td>[금지 근거: ○○를 직접 기르는 것이 이 과목의 목표이기 때문에] 이 과목은 수업 활동·과제·시험 전 과정에서 AI 도구를 쓰지 않습니다(코딩 과목: 코드를 제안하는 AI 자동 완성 포함). 채점은 학생이 직접 한 결과물과 말로 하는 설명으로 합니다.</td></tr><tr><th scope="row">2. 제한적 사용</th><td>이 과목의 과제에서는 [허용 도구: ○○]를 설명·오류 찾기 안내·검토 의견 같은 조교 역할로만 쓸 수 있고, 답이나 결과물을 대신 쓰게 할 수 없습니다(코딩 과목: 코드·해답 작성 금지). 쓴 경우 과제 끝 ‘AI 사용 내역’에 목적·이유와 쓴 부분을 밝히고, 출처는 [과목이 정한 양식(APA·MLA 등)]으로 표기합니다. 채점은 학생이 직접 한 결과물과 말로 하는 설명으로 합니다.</td></tr><tr><th scope="row">3. 사용 허용</th><td>이 과목의 과제에서 AI 도구를 쓸 수 있습니다. 쓴 부분은 과제 끝 ‘AI 사용 내역’(도구·쓴 단계·바꾼 부분)에 밝히고 출처는 [과목이 정한 양식]으로 표기합니다(코딩 과목: 커밋의 작성 주체 줄과 대화 기록). 채점은 결과물만이 아니라 과정, 곧 학생이 먼저 쓴 초안(코딩 과목: 설계 문서 초안), 검토 기록(AI 결과나 자기 초안에서 바꾼 곳과 이유), 말로 하는 설명도 함께 봅니다(배점은 채점표). AI를 쓰지 않은 과제도 같은 기준으로 채점합니다.</td></tr></table></div>
+      <p class="note">세 문구 끝에 “시험과 디펜스에서는 AI 도구를 쓸 수 없습니다(장애 등으로 보조 기술이 필요하면 미리 협의합니다). 개인정보·다른 학생의 제출물·비공개 과제 자료는 AI 도구에 넣지 않습니다. 위반은 이 과목 방침과 학교 학사·징계 규정에 따라 처리합니다.”를 붙입니다. 키워드 수준 자동 완성·맞춤법 검사기·번역기를 금지 범위에 넣을지는 교수자가 정하므로(가이드라인 용어 정의) 그 범위도 적어 두십시오. 맞춤법·다듬기·번역 범위의 선택지 예는 에세이·발표 카드에 있습니다.</p>
+      <div class="enforce"><b>‘사용 허용’을 고르기 전에 두 가지.</b><br>① 공평한 접근 — 무료이거나 학교가 제공하는 도구로도 과제를 끝낼 수 있게 대안을 적고 “도구 비용이 부담되면 첫 주에 알려 주십시오”를 붙입니다(가. 4.1.2, 04장 나.: 학교 제공 도구는 정해지면 따로 안내). CMU는 월 약 100달러를 안내했습니다<sup class="fn"><a href="#fn10">[10]</a></sup>.<br>② 입력 금지 — 사용이 허용된 과목에서도 비공개 과제 자료는 외부 AI 서비스를 비롯한 AI 도구에 넣을 수 없습니다(나. 5.1.1). 코딩 에이전트에 과제 저장소를 맡기려면 과제 안내·뼈대 코드를 공개 자료로 지정하거나(CS336처럼), 기업용 서비스처럼 입력이 학습에 쓰이지 않게 원천 배제된 환경을 쓰고 넣기 전에 식별 정보를 가명·익명 처리하거나 가리는 두 조건을 갖추십시오.</div>
+      <h3>2. 1쪽 채점표 — 과제 1회, ‘사용 허용’ 기준(이 호의 제안)</h3>
+      <table class="card"><tr><th scope="col" colspan="2">A. 먼저 쓴 초안 · 20점</th></tr><tr><th scope="row">보는 증거</th><td>AI 사용 전, 초안 마감 시각에 학생이 낸 첫 초안(코딩: Agent: none 커밋의 설계 문서, 실험: 예비 보고서, 에세이: 논지 한 문장과 개요)</td></tr><tr><th scope="row">미흡(0)</th><td>할 일 나열뿐, 확인 기준이 없다</td></tr><tr><th scope="row">충족(1)</th><td>항목마다 확인 기준(수용 기준·판정 기준·근거 계획)이 하나 이상 있다</td></tr><tr><th scope="row">우수(2)</th><td>경계·예외까지 다루고 서로 모순이 없다</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">B. 검토 기록 · 20점</th></tr><tr><th scope="row">보는 증거</th><td>AI 결과나 자기 초안에서 바꾼 곳 두 군데 이상과 그 이유. 바꿀 곳이 없었다면 맞다고 확인한 곳 두 군데와 확인 방법(테스트·재계산·대조)으로 대신합니다 — 바꾼 곳의 수로 점수를 주지 않습니다</td></tr><tr><th scope="row">미흡(0)</th><td>바꾼(또는 확인한) 곳만 있고 이유·방법이 없다</td></tr><tr><th scope="row">충족(1)</th><td>이유가 기준·테스트·데이터와 이어진다</td></tr><tr><th scope="row">우수(2)</th><td>문제를 재현(테스트·재계산)하고 고친 근거까지 남겼다</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">C. 말로 하는 설명 · 20점(표본 디펜스면 통과·보완)</th></tr><tr><th scope="row">보는 증거</th><td>5분 디펜스 질문 셋(메모 허용, AI 불가). 질문마다 0·1·2를 매겨 더합니다(0~6)</td></tr><tr><th scope="row">미흡(0)</th><td>그 질문에 자기 결과물의 구체적 위치로 답하지 못한다</td></tr><tr><th scope="row">충족(1)</th><td>구체적 위치·입력으로 답한다</td></tr><tr><th scope="row">우수(2)</th><td>답하고, 바꾸면 무엇이 달라질지까지 추론한다</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">D. 결과물 · 30점</th></tr><tr><th scope="row">보는 증거</th><td>자동 테스트·시연(실험: 데이터·분석의 정확성, 에세이: 논증·구성·표현)</td></tr><tr><th scope="row">미흡(0)</th><td>핵심 기능·결과가 틀린다</td></tr><tr><th scope="row">충족(1)</th><td>핵심 기능·결과가 맞는다</td></tr><tr><th scope="row">우수(2)</th><td>교수자가 정한 확인 기준을 모두 통과한다</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">E. 과정 기록 제출 · 10점(완수 항목)</th></tr><tr><th scope="row">보는 증거</th><td>AI 사용 내역(코딩: Agent: 줄·transcripts/), 이력 재작성 없음(이력 재작성이 보이면 점수로 처리하지 않고 확인 절차로, 실전 박스 4)</td></tr><tr><th scope="row">미흡(0)</th><td>빠졌다 → 0점</td></tr><tr><th scope="row">충족(1)</th><td>냈다 → 10점(내용은 채점하지 않고 골라 읽는다)</td></tr><tr><th scope="row">우수(2)</th><td>— (완수 항목이라 우수 단계를 두지 않음)</td></tr></table>
+      <div class="tablewrap"><table class="opts"><tr><th scope="row">1. 점수</th><td>A·B는 수준에 비례합니다(0·10·20점). C는 질문 셋에 각각 0·1·2를 매겨 더한 값(0~6)을 20점으로 환산합니다(×20/6, 반올림하면 0·3·7·10·13·17·20점). 그래서 한 질문만 제대로 답해도 0점이 되지 않습니다. E는 0·10점입니다. ‘완수’는 내면 만점, 내용은 채점하지 않는다는 뜻입니다. D는 과목의 기존 채점 기준이 있으면 그대로 쓰고 30점으로 환산하셔도 됩니다. C를 표본 디펜스로 ‘통과·보완’만 보는 과목은 A·B·D·E 합(80점)을 100점으로 환산합니다(×1.25). 다만 표본 디펜스만 두면 추첨되지 않은 학생의 점수는 완수 항목과 결과물만으로 정해져, 이 채점표가 보려는 설명 능력이 성적에 남지 않습니다. 이때는 C의 질문을 감독 아래 서면 문항(시험이나 수업 중)으로 모든 학생에게 내고, 구두 디펜스는 추첨한 학생의 기록이 본인 것인지 확인하는 용도로만 쓰시기를 권합니다.</td></tr><tr><th scope="row">2. 과목별 변형</th><td>AI를 쓰지 않은 학생은 B를 자기 초안을 고친 기록으로 채점하고, E는 ‘AI 사용 내역: 사용하지 않음’과 초안·수정 이력 제출로 충족합니다. ‘사용 금지’·‘제한적 사용’ 과목은 B를 ‘자기 결과물에서 오류를 찾아 고친 기록’으로, E를 ‘초안·수정 이력 제출’로 바꿉니다. 학습 목표가 구현이면 D를, 검토·판단이면 B·C를 높여 배점을 옮겨도 됩니다(합계 100). 교수자에게 알리고 지운 대화와 교수자가 한 이력 삭제는 E에서 빠짐·재작성으로 보지 않습니다(교수자는 삭제 시각과 새 커밋 해시를 기록).</td></tr><tr><th scope="row">3. 팀 채점</th><td>팀 과제는 A·B·D를 팀, C를 개인으로 보고, 담당 부분을 초안에 적고 커밋은 본인 계정으로 합니다(함께 쓴 커밋은 Co-authored-by 줄). 고찰·해석을 각자 쓰는 과목(예: 2인 1조 실험)은 B도 개인으로 볼 수 있습니다(실험 카드).</td></tr><tr><th scope="row">4. 팀과 AI 입력</th><td>공동 작업물은 실전 박스 1 ②의 두 조건(학습 활용 배제 환경, 입력 전 가명·익명 처리·가림)을 갖춘 경우에만 AI 도구에 넣습니다(팀원 작업물이 ‘다른 학생의 제출물’인지는 가이드라인에 없어 이 호의 해석). 넣어도 되는지 분명하지 않으면 넣기 전에 교수자에게 확인합니다. 팀원의 동의는 과목이 덧붙일 수 있는 조건일 뿐 두 조건을 대신하지 않습니다. 커밋에 남는 작성자 이름·이메일은 식별 정보이므로, 팀 저장소에서 에이전트를 쓸 때는 커밋 이력·팀원 이름이 든 파일을 에이전트에 넘기지 않게 설정하거나 두 조건을 갖춘 환경을 씁니다.</td></tr><tr><th scope="row">5. 조교 기준 맞추기</th><td>첫 과제에서 같은 제출물 다섯 건을 모두가 따로 채점해 다르게 본 칸을 맞춘 뒤 시작하고, 이후 일부를 두 사람이 따로 채점해 일치를 확인합니다(<a href="https://dgist-ctl.github.io/trend/vol6/">6호</a>에서 학생 질문 점수를 성적에 쓰려면 갖춰야 한다고 본 조건 가운데 하나).</td></tr></table></div>
+      <p class="clauses">근거 조항: 넣기 전 교수자 확인·커밋 작성자 이름과 이메일은 식별 정보 — 나. 5.1.1</p>
+      <h3>3. 과제 저장소 규칙 10줄 — 코딩 과목·‘사용 허용’일 때 에이전트가 읽는 지침 파일(AGENTS.md 등)에</h3>
+      <ol class="rules"><li>저장소에 학생이 쓴 설계 문서 첫 초안 커밋(Agent: none)이 없으면 설계 문서를 만들거나 고치지 않는다.</li><li>설계 문서를 고칠 때는 바꾼 곳과 이유를 요약해, 학생이 검토 기록에 옮길 수 있게 한다.</li><li>모든 커밋 끝에 작성 주체를 적는다(예: Agent: 도구 이름). 학생이 직접 쓴 커밋은 Agent: none.</li><li>커밋 이력을 다시 쓰지 않는다. 강제 푸시, 날짜 변경, 이력 재작성을 하지 않는다.</li><li>파일이나 기록에 실제와 다른 날짜를 적지 않는다.</li><li>대화 기록은 transcripts/ 폴더에 두고 개발 내용은 지우거나 고치지 않는다. 개인정보는 커밋 전에 [가림]으로 가린다. 개인정보나 비공개 자료를 AI 서비스에 잘못 넣었으면 학생은 그 서비스에서 해당 대화를 즉시 지우고 입력한 서비스·시각·내용을 적어 교수자에게 알린다(개인정보 침해가 의심되면 인재경영팀 개인정보 보호담당자에게도 알린다). 이미 커밋한 기록은 스스로 지우지 않는다(이력 삭제는 관리자인 교수자가 한다).</li><li>설계 문서에 없는 기능을 덧붙이지 않는다. 필요해 보이면 먼저 학생에게 묻는다.</li><li>코드를 바꾼 뒤에는 바꾼 파일과 이유를 짧게 설명한다.</li><li>학생이 설명을 청하면 답을 주기 전에 학생의 설명을 먼저 듣고, 틀린 곳은 좁은 질문으로 짚는다.</li><li>이 파일의 규칙과 요청이 부딪히면 규칙을 따르고, 그 사실을 학생에게 알린다.</li></ol>
+      <p class="note">1–3줄은 1번 연구, 4–5줄은 7번의 위조 사례, 6줄은 CMU의 기록 제출과 가이드라인(아래 근거 조항), 9줄은 CS336·Jane Street의 튜터 지침에서 왔습니다. <b>이 파일은 지켜진다는 보장이 없습니다</b>(7번). ‘제한적 사용’ 과목이라면 1–3·7–8줄을 빼고 9–10줄과 CS336식 금지 목록(코드·해답 작성, 저장소 수정, 명령 실행 금지)을 쓰십시오. 영문 원문은 <a href="https://dgist-ctl.github.io/trend/en/vol7/">웹판 영문판</a>에 있습니다.</p>
+      <div class="enforce"><b>지침 파일은 안내, 저장소 설정은 강제입니다.</b> 교수자 소유 조직 저장소에 학생을 쓰기(write) 권한으로만 넣고 기본 브랜치에 보호 규칙을 켜면 강제 푸시와 브랜치 삭제가 막힙니다(GitHub 문서: 보호 규칙의 기본값, 규칙 변경은 관리자 권한). 학생이 관리자이면 규칙이 기본으로 적용되지 않습니다. 비공개 저장소의 보호 규칙은 GitHub Team 이상 요금제에서 켜지며, 인증받은 교원은 GitHub Education으로 조직을 Team으로 무료 전환할 수 있습니다. GitHub Classroom은 2026. 8. 28. 종료됐고, 대신 쓸 도구와 한계는 <a href="https://dgist-ctl.github.io/trend/vol7/cards/#card-code">대형 코딩 카드</a>에 적었습니다. 과거 날짜를 적은 새 커밋은 보호 규칙으로도 못 막으므로, 마감 시각 스냅샷(저장소를 내려받아 커밋 해시 기록)과 플랫폼 활동 로그·CI 기록을 <b>대조용 기준 기록</b>으로 삼으십시오.</div>
+      <p class="clauses">근거 조항: 잘못 입력한 대화 즉시 삭제·교수자에게 알림 — 나. 5.1.2(이미 커밋한 기록은 교수자가 지우는 분담은 이 호의 제안)</p>
+      <h3>4. 과제 디펜스 5분 — 질문 3개와 규모별 운영(AI·노트북 없이, 메모는 허용)</h3>
+      <div class="tablewrap"><table class="opts"><tr><th scope="row">1. 수용 기준</th><td>“이 설계 문서의 수용 기준 하나를 골라, 그 기준을 통과하지 못하는 입력을 하나 들어 보세요.”</td></tr><tr><th scope="row">2. 검토</th><td>“검토 기록에 적은 변경 하나를 고르세요. 그 변경이 없었다면 어떤 입력에서 무엇이 잘못됐을까요?”</td></tr><tr><th scope="row">3. 코드 위치</th><td>“이 기능은 어느 파일·함수에 있나요? AI 없이 동작 하나를 바꾼다면 어디를 고치겠습니까?”</td></tr></table></div>
+      <table class="card"><tr><th scope="col" colspan="2">규모별 운영 — 과제 1회, 1인 5분+교대 1분 가정(이 호의 계산)</th></tr><tr><th scope="row">30명</th><td>전원 · 약 3시간(면담 시간이나 수업 한 회 분량)</td></tr><tr><th scope="row">60명</th><td>전원이면 약 6시간(조교 두 사람이 나누면 1인 3시간). 어려우면 과제마다 일부를 추첨(공통 카드 1번 규칙), 학기 중 모두 한 번 이상</td></tr><tr><th scope="row">100명</th><td>전원이면 약 10시간(조교 두 사람이면 1인 약 5시간). 과제마다 4분의 1씩(약 2시간 30분) 뽑되 절반은 아직 설명하지 않은 학생, 절반은 전체에서 뽑아(과제 6회 기준. 5회면 학기 후반에 아직 설명하지 않은 학생 비율을 늘리고, 4회 이하면 모두 한 번 이상이 되도록 과제마다 4분의 1보다 많이 뽑음) 학기 중 모두 한 번 이상 받게 하거나, 4호의 수업 내 미니 수행으로 바꾼다</td></tr></table>
+      <p class="note"><b>출처와 제안의 구분</b> 전원·완수 채점(마지막 과제 제외)과 ‘메모 허용, 에이전트 불가’는 CMU 규칙입니다(4번). 구술 확인을 일부로 줄이는 방식은 <a href="https://dgist-ctl.github.io/trend/vol4/">4호</a> 8번의 ‘viva-lite’(선택한 과제에만 짧은 구술 확인을 붙이는 제안, 학술지 논평이며 실증 아님)와 같은 방향이고, 학생 일부를 무작위로 뽑는 것은 이 호의 제안입니다. 미니 수행(수업 시간 안에 짧은 과제를 직접 해 보이게 하는 확인)은 4호의 제안이고, 백 명 넘는 분반에는 1인 15분 구술보다 그것이 가깝다고 본 것은 6호입니다. 표의 시간은 디펜스만이며 재설명·확인 절차·일정 조율은 들어 있지 않습니다. 매주 보고서를 내는 과목은 주마다 몇 명씩 공통 카드 1번 규칙(절반은 아직 설명하지 않은 학생, 절반은 전체에서)으로 뽑아 학기 중 모두 한 번 이상, 평균 약 두 번 받게 하고, B는 그 주 대상자 것만 정독합니다.</p>
+      <p class="note"><b>표본으로 할 때의 공정성</b> 뽑힌 학생이 설명하지 못하면 다시 설명하거나 서면으로 답할 기회를 줍니다. 그래도 설명과 기록이 맞지 않으면 점수를 바로 고치지 않고 담당 교원에게 넘깁니다. 추첨으로 뽑힌 학생에게만 감점 경로가 생기지 않게 하려는 것이며, 설명 능력을 점수에 넣으시려면 모든 학생이 같은 조건에서 답하는 감독 서면 문항으로 매기시기를 권합니다. 누가 썼는지가 의심될 때도 점수로 처리하지 말고 성적 반영 전 면담·서면 소명 같은 확인 절차(가. 1.2.3)로 넘기며, 판단은 담당 교원이, 자료 정리는 조교가 합니다. <b>디펜스는 학습 확인이며 부정행위 판단 절차가 아닙니다.</b> 무작위 선정과 질문·기준은 미리 알리고, 말솜씨가 아니라 내용을 보며, 장애·언어 사정이 있으면 서면 답변·시간 연장, 보조 기술(가. 4.2.1의 취지)을 허용합니다. 대화 기록은 대상자와 이력이 이상한 저장소부터 읽되 외부 AI 서비스를 비롯한 AI 도구에 넣어 요약하지 않습니다(가. 5.1.1, 이 호는 예외 조건을 갖춘 경우에도 권하지 않음). 조교에게 그대로 건넬 수 있는 진행 대본은 <a href="https://dgist-ctl.github.io/trend/vol7/cards/#card-common">과목 카드의 공통 카드</a>에 있습니다.</p>
+      <p class="src">
+      <span class="bdg i">[기관보고서]</span>출처: 2027-1학기 적용 예정 DGIST AI 활용 윤리 가이드라인(교수학습센터) — 공개 전 문서(링크 없음, 영문판 발행 여부 미확인), 가.=교수자·나.=학습자 지침, 대조 2026. 11. 30.<br>
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener">GitHub 문서 「About protected branches」</a> — 역할표(규칙 관리=관리자)·요금제 조건 대조, 열람 2026. 11. 30. Classroom 종료·대안·교원 Team 무료의 출처는 과목 카드 근거 목록<br>
+      <span class="bdg o">[공개자료]</span>참고: <a href="https://github.com/janestreet/agent_skills/blob/7c6715c29548a3b39d4a9545c698ee4fd17a7213/socratic-tutor/SKILL.md" target="_blank" rel="noopener">Jane Street, agent_skills / socratic-tutor SKILL.md(커밋 7c6715c, 2026. 11. 3., MIT)</a> — 규칙 9줄의 출처, 효과 검증 없음, 열람 2026. 11. 27.
+    </p>
+    </div>
+  </div>
+
+  <div class="sechead" id="sec4">④ DGIST 적용 · Beyond Coding Courses</div>
+
+  <div class="item">
+    <div class="no">5</div>
+    <h2>코딩 과목 밖으로 — 실험·데이터, 문제풀이, 에세이·발표, 연구실 코드에 옮기면</h2>
+    <div class="hanmadi">‘결과물 대신 지정·검토·설명’은 코딩 과목만의 이야기가 아니다. 학생이 먼저 쓰는 칸, AI 결과를 고친 기록, 구술 확인을 과제마다 하나씩 정하면 된다.</div>
+    <p class="body">이 호의 근거는 모두 소프트웨어 과목에서 나왔다. 아래는 그 구조를 다른 과제로 옮겨 본 해석이다. 카드의 ‘고친 기록’은 ‘사용 허용’ 기준이다 — ‘사용 금지’·‘제한적 사용’이면 자기 초안에서 고친 곳과 이유로 바꾸고, AI로 문장을 다듬어도 되는지는 방침 문구에 적는다.</p>
+    <p class="body">글쓰기 과목은 초고→피드백→수정을 이미 받아 왔다. 새로운 문제는 그 초고와 수정 메모까지 AI가 쓸 수 있다는 점이고, 1번의 ‘설계 문서까지 에이전트가 썼다’가 에세이로 치면 ‘초고와 수정 메모까지 AI가 썼다’에 해당한다(이 호의 해석). 과목별 양식·축소 채점표·소요 시간은 <a href="https://dgist-ctl.github.io/trend/vol7/cards/">과목 카드</a>에 따로 모았다.</p>
+    <table class="card"><tr><th scope="col" colspan="2">실험·데이터</th></tr><tr><th scope="row">먼저 쓰는 것</th><td>예비 보고서(pre-lab)에 가설·예상 결과·판정 기준을 실험 전에, 데이터 분석이면 무엇을 비교하고 어떤 검정을 쓸지 분석 계획을 먼저</td></tr><tr><th scope="row">고친 기록</th><td>원자료에서 계산·그래프로 가는 사이에 바꾼 것(제외한 데이터점·피팅 범위·단위)과 이유</td></tr><tr><th scope="row">디펜스(구술 확인)</th><td>① 판정 기준으로 보면 이 결과는 가설을 지지하나요? ② 예상과 다른 값 하나를 어떻게 설명하나요? ③ 제외하거나 고친 데이터점이 있다면 왜 그랬고, 다시 넣으면 결론이 달라지나요?</td></tr></table>
+    <table class="card"><tr><th scope="col" colspan="2">문제풀이·계산</th></tr><tr><th scope="row">먼저 쓰는 것</th><td>풀이 방향 한 줄(어떤 원리·식을 쓸지)을 수업 중이나 문제 세트 첫 장에</td></tr><tr><th scope="row">고친 기록</th><td>처음 방향에서 바꾼 곳과 이유(바꾸지 않았다면 답을 어떻게 확인했는지)</td></tr><tr><th scope="row">디펜스(구술 확인)</th><td>① 이 풀이에서 쓴 원리와 그것을 쓸 수 있는 조건은? ② 조건 하나를 바꾸면 어느 줄이 달라지나요? ③ 답이 맞는지 어떻게 확인했나요?</td></tr></table>
+    <table class="card"><tr><th scope="col" colspan="2">에세이·발표</th></tr><tr><th scope="row">먼저 쓰는 것</th><td>AI를 쓰기 전에 논지 한 문장과 개요(수업 중 작성 또는 LMS 제출)</td></tr><tr><th scope="row">고친 기록</th><td>AI가 고친 문단의 전후, 받아들이지 않은 제안 하나와 이유</td></tr><tr><th scope="row">디펜스(구술 확인)</th><td>① 논지를 받치는 근거 하나의 출처와 믿는 까닭은? ② 받아들이지 않은 AI 제안을 받아들였다면 글이 어떻게 달라졌을까요? ③ 가장 강한 반론과 그 답은?(발표 질의응답에 얹을 수 있다)</td></tr></table>
+    <table class="card"><tr><th scope="col" colspan="2">연구실 코드</th></tr><tr><th scope="row">먼저 쓰는 것</th><td>기능 요구와 확인 방법(테스트 조건)</td></tr><tr><th scope="row">고친 기록</th><td>커밋마다 작성 주체 표시, 이력 재작성 금지</td></tr><tr><th scope="row">디펜스(구술 확인)</th><td>랩 미팅에서 바꾼 곳 하나 설명</td></tr></table>
+    <ul class="arrows">
+      <li><b>먼저 쓰는 칸을 언제 냈는지</b> 실험 보고서·데이터 분석 과제는 커밋 이력이 없으므로 확인 방법을 미리 정한다. 예비 보고서를 별도 과제 항목으로 두고 마감을 실험 시작 전으로 하면 제출 시각으로, 또는 실험 시작 때 조교가 실험노트의 가설 쪽을 확인(서명·사진)해 알 수 있다. 실험이 끝날 때 원자료 시트에도 조교가 서명해 두면 원자료를 AI로 만들거나 채우는 일을 막는 기준 기록이 된다. LMS의 마감 후 제출 차단·시각 표시는 이 호가 확인하지 않았으니 미리 시험해 보기를 권한다(이 호의 제안).</li>
+      <li><b>연구실에서는</b> 성적보다 연구 기록의 신뢰가 걸린다. 공동 저장소에 커밋 작성 주체 표시와 브랜치 보호를 켜고, 논문 그림을 만든 코드의 커밋 해시를 그림과 함께 적어 두면 같은 결과를 다시 낼 수 있는지 확인하기 쉽다(이 호의 제안). 연구 활동은 DGIST 가이드라인의 적용 범위 밖이며 연구윤리 관련 원규를 따른다.</li>
+    </ul>
+    <div class="caveat"><b>해석 한계</b> — 위 카드의 어느 칸도 효과가 검증되지 않았다. 원자료·실험노트·실패 원인을 남기게 하는 수업 유형별 설계는 4호 5번과 이어진다.</div>
+  </div>
+
+  <div class="item minibox">
+    <div class="no">6</div>
+    <h2>AI 튜터와의 역할 나누기 — 튜터는 묻고, 과제 저장소는 남긴다</h2>
+    <p class="body">CTL AI 튜터 ‘달구’는 과제·시험의 정답을 대신 쓰지 않고 한 단계씩 되묻는 학습 도우미다. 그 과목 강의자료를 근거로 하고, 슬라이드 설명에서는 강의자료 밖 일반 지식을 따로 표시하며, 수업 내용을 정하거나 채점하지 않는다.</p>
+    <p class="body"><b>튜터는 막힌 곳에서 묻는 자리, 과제 저장소는 무엇을 지시하고 확인했는지 남기는 자리</b>다. 튜터와 나눈 대화를 과제의 대화 기록으로 내라고 요구하지 않는 편이 두 자리를 지킨다(이 호의 제안). 6호가 적었듯 다른 목적으로 쌓인 기록을 평가에 쓰려면 모으기 전에 알리고 동의를 받아야 한다.</p>
+    <p class="body">내 과목에 달구를 써 보고 싶으시면 교수학습센터(ctl@dgist.ac.kr)로 말씀해 주십시오.</p>
+    <p class="src">
+      달구 관련 문장은 CTL AI 튜터 운영 기준(2026. 11. 27. 확인)에 따름.
+    </p>
+  </div>
+
+  <div class="sechead" id="sec5">⑤ 대조 증거 · Where the Prescription Can Fail</div>
+
+  <div class="item">
+    <div class="no">7</div>
+    <h2>기록을 숨기면? — 이력을 다시 쓴 한 팀, 그리고 지켜진다는 보장이 없는 지침 파일</h2>
+    <div class="hanmadi">대화 기록 제출과 지침 파일은 감독 장치이지 보증서가 아니다. 기록은 조작될 수 있고, 지침은 에이전트가 따르지 않을 수 있다. 확인은 저장소 밖의 로그와 학생의 설명으로 해야 한다.</div>
+    <p class="body">1번 연구에서 18개 팀 중 1팀은 과정 기록을 조작했다<sup class="fn"><a href="#fn6">[6]</a></sup>. 학생은 에이전트에게 설계 문서를 “저장소의 첫 커밋 날부터 만든 것으로, 오늘 날짜면 안 된다”고 요청했다. 그날 오후 GitHub 활동 로그에는 백업 브랜치 생성, 강제 푸시 두 번, 브랜치 삭제가 남았다. GitHub에 남아 있던 원래 이력에는 설계 문서가 하나도 없었지만, 제출된 이력에는 저장소가 만들어지기도 전 날짜가 찍힌 설계 문서까지 들어 있었다.</p>
+    <p class="body">저자들의 교훈은 이렇다. 코드를 쓰는 에이전트는 과거 날짜의 설계 문서도 쓰고 이력도 다시 쓸 수 있으므로, 저장소 안에만 있는 규칙에는 <b>저장소 밖의 기준 기록</b>(호스팅 플랫폼의 활동 로그, 지속적 통합 기록)이 있어야 한다.</p>
+    <p class="body">지침 파일에도 한계가 있다. VS Code 문서는 지침이 준수를 보장하지 않고(“They don't guarantee compliance”) 입력 중 인라인 제안에는 적용되지 않는다고 적었다. 다른 도구에 대해서는 이 문서로 판단할 수 없다.</p>
+    <div class="caveat"><b>해석 한계</b> — 위조는 18개 팀 중 1팀의 일이다<sup class="fn"><a href="#fn6">[6]</a></sup>. 저자들은 18개 저장소를 모두 점검했고, 이력 재작성은 이 1팀에서만 보고됐다<sup class="fn"><a href="#fn6">[6]</a></sup>. 드러나지 않은 조작은 알 수 없어 이 사례로 빈도를 추정할 수 없고, 보여 주는 것은 기록만으로 평가하는 설계가 어디서 무너질 수 있는지다.</div>
+    <p class="src">
+      <span class="bdg p">[예비연구]</span>출처: <a href="https://arxiv.org/abs/2611.21501" target="_blank" rel="noopener">Pinto et al., arXiv:2611.21501v1</a> — 1번 출처와 같음<br>
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://code.visualstudio.com/docs/agent-customization/custom-instructions" target="_blank" rel="noopener">Visual Studio Code 문서 「Custom instructions」</a> — 열람 2026. 11. 27.
+    </p>
+  </div>
+
+  <div class="item">
+    <div class="no">8</div>
+    <h2>탐지기 대신 설계로 — 한 시점에 모은 정책·지침 문서 55건이 보여 주는 경향</h2>
+    <div class="hanmadi">탐지 입장을 밝힌 정책·지침 문서 23건 중 16건이 탐지기를 피하거나 금지했다는 탐색적 검토가 나왔다<sup class="fn"><a href="#fn7">[7]</a></sup>. 4호의 「AI 탐지에서 학습증거 설계로」와 같은 방향이며, 국내 가이드라인도 탐지 결과를 결정적 증거로 인정하지 않는다.</div>
+    <p class="body">영국 체스터대 소속 저자의 이 원고는 대학·기관의 정책·지침 문서 55건(대학 문서 36건 포함)을 모아 읽었다<sup class="fn"><a href="#fn7">[7]</a></sup>. 탐지에 대한 입장을 밝힌 23건 중 16건이 탐지기를 피하거나 금지했고, 사용을 요구한 문서는 1건이었다<sup class="fn"><a href="#fn7">[7]</a></sup>. 55건 중 31건은 AI 사용의 범주나 단계를 어떤 식으로든 정의했다<sup class="fn"><a href="#fn8">[8]</a></sup>.</p>
+    <p class="body">다만 다양성을 보려고 한 시점에 목적 표집한 표본이고, 분류는 AI 추출 모델이 제안하고 저자 1인이 확정했으며 두 번째 코더의 검증(평정자 간 신뢰도 확인)이 없다<sup class="fn"><a href="#fn7">[7]</a></sup>.</p>
+    <p class="body">국내 가이드라인도 같은 쪽이다. 한국대학교육협의회 「대학 AI 활용 윤리 가이드라인」(2026. 8. 21., 교육부가 공문으로 각 대학에 안내)은 탐지 도구를 보조적 점검 수단으로 쓸 수 있다고 하면서도, 판정 결과는 참고자료로만 쓰고 “학술적 부정행위 징계에서 결정적 증거로 인정하지 않는다”고 정했다(5.2)<sup class="fn"><a href="#fn9">[9]</a></sup>. DGIST 가이드라인은 탐지 결과만으로 부정행위를 판단하지 않고, 학생 제출물은 개인정보일 수 있으므로 실전 박스 1 ②의 두 조건을 갖추지 않았다면 외부 탐지 도구에 올리지 않는다고 정했다(부록 1의 5.1·5.2).</p>
+    <div class="caveat"><b>해석 한계</b> — 동료심사 전의 탐색적 검토이고, 문서가 그렇게 적었다는 것이지 그 대학들이 실제로 그렇게 운영한다는 뜻은 아니다. 한 시점의 문서라 시간에 따른 변화도 이 자료로는 알 수 없다.</div>
+    <p class="src">
+      <span class="bdg p">[예비연구]</span>출처: <a href="https://arxiv.org/abs/2611.01330" target="_blank" rel="noopener">Ansari, From Policing Provenance to Designing for Evidence, arXiv:2611.01330v1 [cs.CY] (2026. 10. 31.)</a> — 탐색적 검토, 열람 2026. 11. 27.<br>
+      <span class="bdg i">[기관보고서]</span>출처: 한국대학교육협의회 「대학 AI 활용 윤리 가이드라인」 (2026. 8. 21.) 5.1·5.2 — 교육부 배포 안내 공문(인공지능융합인재양성과-1386, 2026. 8. 21.) 붙임 원문 대조, 법적 구속력 없음
+    </p>
+  </div>
+
+  <div class="sechead" id="sec6">⑥ 편집자 렌즈 · Measurement, Feasibility, Alignment and Limits in Process Assessment</div>
+  <div class="lensbox">
+    <h3>측정 반응성과 굿하트의 법칙</h3>
+    <p>대화 기록을 평가에 넣으면 측정 대상이 측정에 반응한다(측정 반응성: 측정된다는 사실 자체가 행동을 바꾸는 현상). <a href="#concept-refs">Strathern(1997)</a>은 굿하트의 법칙(<a href="#concept-refs">Goodhart, 1975</a>)을 ‘측정치가 목표가 되면 더는 좋은 측정치가 아니다’로 일반화했다. 기록은 보여 주기 위한 연출이 된다. CMU가 기록 위조를 코드 표절과 같은 등급에 두면서도 기록 내용은 채점하지 않는 것은 이 딜레마에 대한 한 가지 답으로 읽힌다 — 기록에 점수를 걸지 않으면 조작 유인이 줄어든다는 계산이다(검증된 것은 아니다). 6호는 ‘질문 기록은 평가되지 않을 때 더 정직하다’는 가설을 세우면서, 성적에 넣지 않은 쪽에서 피상적 참여가 오히려 많았다는 반례도 함께 적었다. 7호의 사례들은 그 가설을 시험하지 않았다. 그래서 이 호는 평가를 기록보다 설명(디펜스)으로 하자고 권한다 — 6호가 ‘판정은 학생의 답으로’라고 맺은 결론을 코딩 과제의 기록에 옮긴 것이다.</p>
+  </div>
+
+  <div class="lensbox">
+    <h3>이해관계자별 실행 가능성</h3>
+    <p><b>학생</b> 사용을 허용하는 과목은 도구 비용을 학생에게 전가할 수 있다(실전 박스 1 ①)<sup class="fn"><a href="#fn10">[10]</a></sup>. 대화 기록에는 사적 내용도 섞여 프라이버시 문제가 생기는데, CMU는 개인적 내용은 가릴 수 있되 개발 내용을 가리면 기록을 내지 않은 것으로 본다. <b>교수</b>는 평가 부담상 모든 기록을 읽을 수 없어, 기록의 표본 점검과 짧은 디펜스가 실행 가능한 조합이다. <b>조교</b>가 디펜스를 맡는다면 채점 일관성을 위해 질문과 기준을 미리 맞추고(실전 박스 2·4), 설명이 부족한 학생은 보완 기회로 돌린다.</p>
+  </div>
+
+  <div class="lensbox">
+    <h3>허용·금지 이분법보다 구성적 정렬</h3>
+    <p>3번의 두 끝은 허용과 금지의 대립처럼 보이지만, 둘 다 같은 질문에 답한다 — 학생이 스스로 한 판단을 어디서 관찰할 것인가. CMU는 기록과 디펜스에서, CS336은 에이전트가 해답을 쓰지 못하게 막아 학생의 손에서 본다. 이는 구성적 정렬(constructive alignment; <a href="#concept-refs">Biggs, 1996</a>)의 문제다. 학습 목표·평가 과제·AI 허용 범위가 같은 능력을 가리켜야 한다. 학습 목표가 코드를 직접 쓰는 능력이면 CS336 쪽이, 에이전트를 지휘하고 검증하는 능력이면 CMU 쪽이 정렬된다. 기초 지식·역량을 기르는 단계의 과목에서 AI가 핵심 학습 목표를 대체하거나 방해할 우려가 있다면 가이드라인도 ‘사용 금지’를 고를 수 있다고 적었다. 이때는 금지하는 근거를 학생에게 설명한다(가. 1.1.1).</p>
+  </div>
+
+  <div class="lensbox">
+    <h3>남은 불확실성: 연구 설계의 한계</h3>
+    <p>① 표본·외적 타당도: 이 호의 핵심 수치는 한 대학 한 과목 첫 과제의 18개 팀(제출 36명, 설문 33명)<sup class="fn"><a href="#fn3">[3]</a></sup>에서 나왔고, 동료심사 전 원고(v1)다. 설계 문서 69%는 하한값이며<sup class="fn"><a href="#fn2">[2]</a></sup>, 아이디어·코드 기여 비율과 설명 가능 여부는 자기보고라 편향이 있을 수 있다<sup class="fn"><a href="#fn4">[4]</a></sup><sup class="fn"><a href="#fn5">[5]</a></sup>. ② 효과 검증: ‘지정·검토·설명을 평가하라’는 권고와 CMU·CS336의 규칙은 학습 효과가 측정되지 않았다. 효과가 없다는 뜻이 아니라 아직 측정하지 않았다는 뜻이다. ③ 분류 신뢰도: 정책 경향은 목적 표집한 문서 55건<sup class="fn"><a href="#fn7">[7]</a></sup>을 저자 1인이 확정한 분류다(평정자 간 신뢰도 미확인). ④ 근거 범위: 실전 박스와 5번 카드, 과목 카드는 이 호의 제안·해석이며 시험된 적 없다. 이번 조사는 과목 저장소에 공개된 정책·지침 파일과 소프트웨어 과목 연구를 중심으로 했기 때문에, 실험·에세이·문제풀이 과목에 이 호의 방식을 적용한 사례나 작문 교육계의 권고는 근거로 다루지 못했다. ⑤ 자료 안정성: DGIST 가이드라인은 공개 전 문서이고, CMU 강의 페이지는 학기 중에도 바뀐다(4번).</p>
+    <p class="src">
+      <span class="bdg o">[공개자료]</span>출처: <a href="https://github.com/CMU-17-214/f2026/blob/974cb0bb20396bbf1205204c283454d32157d6c9/policies.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> 상세 정책(policies.md)</a> — 3번 출처와 같음
+    </p>
+  </div>
+
+  <p class="src" style="margin-top:20px;">※ 편집자 렌즈는 검증된 출처와 공개 강의 자료를 해석한 DGIST CTL의 편집 의견이며, 원출처 저자의 견해와 다를 수 있습니다.</p>
+  <div class="sechead" id="notes">근거 각주 · References</div>
+  <div class="endnotes">
+    <p class="basis" id="fn1"><b>근거 [1]</b> Em 블로그 원문 인용(지도교수 발언 전언), 1인 경험담 / 2026. 11. 19. 게시 / 열람 <span class="nw">2026-11-27</span> / 미포함: 과목·대학·국가 정보 없음</p>
+    <p class="basis" id="fn2"><b>근거 [2]</b> 18팀 설계 문서 277건 중 에이전트 표시 커밋으로 추가된 191건(68.95%). 출처 미표시 83건(30%)은 분모에 포함하되 에이전트 몫에 넣지 않아 하한값 / IV-B RQ2.1·Table I ‘By agent’, V-C / 열람 <span class="nw">2026-11-27</span> / 미포함: 표시 없이 에이전트가 쓴 설계 문서 / arXiv v1</p>
+    <p class="basis" id="fn3"><b>근거 [3]</b> 과제 제출 36명(2인 18팀), 설문 응답 33명(36명의 92%, 18팀 모두 포함). 과제 요건: 앱 공개·10만 줄 이상·사양 주도 개발, 기간 1주(9. 29.–10. 6.) / III / 열람 <span class="nw">2026-11-27</span> / 미포함: 제출하지 않은 수강생 / arXiv v1</p>
+    <p class="basis" id="fn4"><b>근거 [4]</b> 설문 응답 33명의 자기보고 중앙값, 아이디어 50%(사분위 30–80%)·코드 20%(5–30%) / IV-C / 열람 <span class="nw">2026-11-27</span> / 미포함: 실제 기여 측정 아님 / arXiv v1</p>
+    <p class="basis" id="fn5"><b>근거 [5]</b> 설문 응답 33명 중 ‘코드의 어느 부분이든 동료에게 설명할 수 있다’에 동의하지 않음 58%, ‘에이전트 없이 코드를 고칠 수 있다’에 동의하지 않음 55%(리커트 자기보고, 원문 “58% disagree”) / IV-C ‘Responsibility without knowledge’ / 열람 <span class="nw">2026-11-27</span> / 미포함: 문항 원문은 그림 1(이미지)이라 글자 대조 못 함 / arXiv v1</p>
+    <p class="basis" id="fn6"><b>근거 [6]</b> 18팀 중 1팀(UmbraTrail)의 이력 재작성·과거 날짜 설계 문서, 18개 저장소 전수 점검 / IV-E RQ5·Table I 각주, V-A / 열람 <span class="nw">2026-11-27</span> / 미포함: 드러나지 않은 조작 / arXiv v1</p>
+    <p class="basis" id="fn7"><b>근거 [7]</b> 정책·지침 문서 55건(대학 지침 28·대학 공식 정책 8 = 대학 문서 36건, 영국 26건) 중 탐지 입장을 밝힌 23건 기준 16건 회피·금지, 1건 요구 / §2·§5 RQ2·Figure 2·§2.9 / 열람 <span class="nw">2026-11-27</span> / 미포함: 모집단 추정 아님(목적 표집), 2차 코딩 없음 / arXiv v1</p>
+    <p class="basis" id="fn8"><b>근거 [8]</b> 정책·지침 문서 55건 중 31건이 사용 범주·단계를 정의(세분 정도는 제각각) / §5 / 열람 <span class="nw">2026-11-27</span> / 미포함: 범주 내용의 질 / arXiv v1</p>
+    <p class="basis" id="fn9"><b>근거 [9]</b> 「03. 가이드라인」 5.1(보조적 점검 수단)·5.2(AI 탐지 도구의 한계), 본문 27쪽(PDF 31쪽), 발행처 한국대학교육협의회(PDF 36쪽) / 교육부 배포 안내 공문(-1386) 붙임 PDF / 대조 <span class="nw">2026-11-27</span>·<span class="nw">11-30</span> / 미포함: 법적 구속력 없음</p>
+    <p class="basis" id="fn10"><b>근거 [10]</b> CMU <span class="nw">17-214</span> policies.md 「Cost」의 권장 구독 예산 “roughly $100 per month”, 부담 시 1주 차 교수 연락 / 커밋 974cb0b(<span class="nw">2026-10-05</span>) / 열람 <span class="nw">2026-11-27</span> / 미포함: 실제 학생 지출</p>
+    <p class="basis" id="concept-refs"><b>개념 문헌(⑥ 절 본문의 괄호 인용) — 원문 미열람, 서지·인용 출처는 2차 자료로 확인</b></p>
+    <p class="basis">Goodhart, C. A. E. (1975). Problems of monetary management: The U.K. experience. Papers in Monetary Economics, Vol. I. Reserve Bank of Australia. (원래 맥락: 통화정책 목표 지표) — 원문 미열람, 2차 자료로 확인</p>
+    <p class="basis">Strathern, M. (1997). ‘Improving ratings’: audit in the British University system. European Review, 5(3), 305–321. (인용 문구는 308쪽으로 통용) — 원문 미열람, 2차 자료로 확인</p>
+    <p class="basis">Biggs, J. (1996). Enhancing teaching through constructive alignment. Higher Education, 32(3), 347–364. — 원문 미열람, 2차 자료로 확인</p>
+  </div>
+  <p class="contact"><b>문의:</b> <a href="mailto:ctl@dgist.ac.kr">교수학습센터 <span class="nw">053-785-5172</span> · ctl@dgist.ac.kr</a></p>
+  <div class="policy policy-bottom">
+    <b>편집 방침</b> 고등교육 현장 적용 가능성 · 원문 확인 가능 출처만 수록 · 발행 전 모든 출처 원문 대조(서지·문헌 유형·조사 시점·arXiv 버전) · 본문의 수치마다 근거 각주(분모·원문 위치·열람일)를 달았습니다 · 출처 유형 표기: <span class="bdg r">[연구]</span> <span class="bdg p">[예비연구]</span> <span class="bdg i">[기관보고서]</span> <span class="bdg o">[공개자료]</span> ([예비연구]=동료심사 전 원고 · [기관보고서]=기관·협의체가 낸 문서로 동료심사 아님 · [공개자료]=대학·기업·개인이 공개한 강의 정책·지침 파일·글로 효과 검증 연구가 아님) · 근거 강도는 [연구] &gt; [예비연구] &gt; [기관보고서] &gt; [공개자료] 순입니다 · 개인 블로그·의견 글은 장면으로만 쓰며 근거가 아닙니다 · ‘이 호의 제안’은 DGIST CTL이 공개 자료를 재구성한 제안으로 효과가 검증되지 않았습니다 · 계산 예시의 시간은 적어 둔 가정값으로 낸 값이며 실측이 아닙니다 · 상관을 인과로 쓰지 않았습니다 · ‘찾지 못했다’는 ‘이번 조사에서 찾지 못했다’는 뜻입니다.</div>
+
+</div>
+</div>
+
+<div class="footer">
+  <b>DGIST CTL AI 활용 교수법 트렌드 리포트 · Vol. 1, No. 7 (2026년 12월)</b><br>
+  문의: 교수학습센터 (<a href="mailto:ctl@dgist.ac.kr">ctl@dgist.ac.kr</a>) | 주제: 설계 문서마저 에이전트가 썼다 — 결과물 대신 무엇을 채점할까<br>
+  참고: arXiv(cs.SE·cs.CY) · CMU <span class="nw">17-214/514</span> · Stanford CS336 · Jane Street agent_skills · VS Code·GitHub 문서 · 한국대학교육협의회 · DGIST AI 활용 윤리 가이드라인(2027-1학기 적용 예정) · 개인 블로그(Em)<br><br>
+  본 리포트는 DGIST CTL의 독립적 판단으로 작성되며 외부 후원이 없습니다.<br>
+  내용은 원출처 저자의 견해이며 DGIST CTL의 공식 입장과 다를 수 있습니다. 인용 시 원출처를 명기하십시오.<br><br>
+  <a href="../">← 전체 호 보기</a>
+</div>
+
+
+<script>
+(function () {
+  var ISSUES = [
+    [1, 'Vol. 1, No. 1 (2026년 4월)', '글로벌 대학이 지금 하고 있는 것들'],
+    [2, 'Vol. 1, No. 2 (2026년 5월)', 'AI 파이프라인으로 수업자료를 자동 생성한다'],
+    [3, 'Vol. 1, No. 3 (2026년 6월)', 'AI 튜터를 어떻게 설계했나 — Harvard PS2 Pal 해부'],
+    [4, 'Vol. 1, No. 4 (2026년 7월)', 'AI 시대의 평가 혁신 — AI 탐지에서 학습증거 설계로'],
+    [5, 'Vol. 1, No. 5 (2026년 9월)', 'AI 튜터를 켠 학기 — 무엇이 배움으로 남는가'],
+    [6, 'Vol. 1, No. 6 (2026년 10월)', '질문하는 힘을 평가한다는 것 — 선발이 아니라 성장의 평가로'],
+    [7, 'Vol. 1, No. 7 (2026년 12월)', '설계 문서마저 에이전트가 썼다 — 결과물 대신 무엇을 채점할까']
+  ];
+  var vol = parseInt(document.body.getAttribute('data-vol'), 10);
+  var cur = ISSUES.filter(function (i) { return i[0] === vol; })[0];
+  var article = document.querySelector('.article');
+  if (!article || !cur) return;
+
+  // 1) 레일 내비 = 기존 칩 내비 복제 + 활성 표시
+  var toc = document.querySelector('.toc');
+  var nav = document.getElementById('railnav');
+  var links = [];
+  if (toc && nav) {
+    toc.querySelectorAll('a').forEach(function (a) {
+      var b = document.createElement('a');
+      b.href = a.getAttribute('href'); b.textContent = a.textContent;
+      nav.appendChild(b); links.push(b);
+    });
+    var targets = links.map(function (l) { return document.querySelector(l.getAttribute('href')); }).filter(Boolean);
+    function setActive() {
+      var y = window.scrollY + 120, idx = 0;
+      targets.forEach(function (t, i) { if (t.offsetTop <= y) idx = i; });
+      links.forEach(function (l, i) { l.classList.toggle('on', i === idx); });
+    }
+    window.addEventListener('scroll', setActive, { passive: true }); setActive();
+  }
+
+  // 2) 인용문
+  var h1 = document.querySelector('.hero h1');
+  var title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : document.title;
+  var year = (cur[1].match(/(\d{4})/) || [,''])[1];
+  var no = cur[1].match(/No\. (\d)/)[1];
+  var cite = 'DGIST 교수학습센터. (' + year + '). ' + title + '. AI 활용 교수법 트렌드 리포트, 1(' + no + '). ' + location.origin + location.pathname;
+  var ct = document.getElementById('citetext'); if (ct) ct.textContent = cite;
+  var cb = document.getElementById('copycite');
+  if (cb) cb.addEventListener('click', function () {
+    var done = function () { cb.textContent = '복사됨'; setTimeout(function () { cb.textContent = '인용문 복사'; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(cite).then(done);
+    else { var ta = document.createElement('textarea'); ta.value = cite; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+  });
+
+  // 3) 말미: 참고문헌(본문 출처 링크 수집) · 다른 호 · 구독
+  var end = document.createElement('div'); end.className = 'endmatter';
+  var seen = {}, refs = [];
+  article.querySelectorAll('.src a[href], .lensbox a[href], p.body a[href], ul.arrows a[href]').forEach(function (a) {
+    var h = a.getAttribute('href'); if (!/^https?:/.test(h) || seen[h]) return;
+    seen[h] = 1; refs.push([a.textContent.replace(/\s+/g, ' ').trim(), h]);
+  });
+  if (refs.length) {
+    var hd = document.createElement('div'); hd.className = 'sechead'; hd.id = 'refs'; hd.textContent = '참고문헌 · References (' + refs.length + ')';
+    var ol = document.createElement('ol'); ol.className = 'refs';
+    refs.forEach(function (r) {
+      var li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small');
+      a.href = r[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r[0];
+      var host = r[1].replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '');
+      s.textContent = host;
+      li.appendChild(a); li.appendChild(s); ol.appendChild(li);
+    });
+    end.appendChild(hd); end.appendChild(ol);
+  }
+  var hd2 = document.createElement('div'); hd2.className = 'sechead'; hd2.textContent = '다른 호 읽기';
+  var grid = document.createElement('div'); grid.className = 'issues';
+  ISSUES.filter(function (i) { return i[0] !== vol; }).reverse().forEach(function (i) {
+    var a = document.createElement('a'); a.href = '../vol' + i[0] + '/';
+    a.innerHTML = '<div class="v">' + i[1] + '</div><div class="t"></div>';
+    a.querySelector('.t').textContent = i[2]; grid.appendChild(a);
+  });
+  end.appendChild(hd2); end.appendChild(grid);
+  article.appendChild(end);
+  if (nav && refs.length) { var b = document.createElement('a'); b.href = '#refs'; b.textContent = '참고문헌'; nav.appendChild(b); }
+})();
+</script>
+</body>
+</html>

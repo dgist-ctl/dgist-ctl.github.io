@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Even the Specifications Were Written by the Agent — What to Grade Instead of the Product (Vol. 1, No. 7)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #ffffff; --page: #fafbfc; --ink: #1a1a2e; --sub: #4a5568; --muted: #718096;
+    --accent: #002D72; --accent2: #1a4a9b; --accent-soft: #D8E4F4; --line: #dfe5ee;
+    --warn: #7d4e00; --warn-bg: #fff3cd;
+    --good: #2d6a4f; --good-bg: #d8f3dc;
+    --serif: "Noto Serif KR", "Batang", "Nanum Myeongjo", serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    background: var(--page); color: var(--ink); word-break: normal;
+    line-height: 1.85;
+  }
+
+  /* 상단 마스트헤드 */
+  .masthead {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .masthead .inner {
+    max-width: 900px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .masthead .brand { font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
+  .masthead .brand small { font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+
+  /* 저널 기사 헤더 */
+  .jband { background: var(--accent); height: 6px; }
+  .hero { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .hero .inner { max-width: 760px; margin: 0 auto; padding: 48px 20px 36px; }
+  .hero .arttype {
+    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 2px;
+    color: var(--accent2); border: 1px solid var(--accent2); border-radius: 3px;
+    padding: 3px 10px; margin-bottom: 18px; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-size: clamp(26px, 4.6vw, 42px); font-weight: 900;
+    line-height: 1.42; margin-bottom: 16px; color: var(--ink);
+  }
+  .hero .lede { font-size: clamp(14px, 1.8vw, 17px); line-height: 1.8; color: var(--sub); max-width: 640px; }
+  .hero .meta {
+    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted); line-height: 1.9;
+  }
+  .hero .meta b { color: var(--accent); }
+
+  /* 본문 컨테이너 */
+  .paper { background: var(--bg); }
+  .article { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* 인페이지 내비 */
+  .toc {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px;
+  }
+  .toc a {
+    font-size: 12.5px; font-weight: 700; color: var(--accent2);
+    background: var(--accent-soft); border-radius: 999px; padding: 6px 13px; text-decoration: none;
+  }
+
+  .policy {
+    background: #fafafa; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 18px; font-size: 12.5px; color: var(--sub); line-height: 1.9; margin: 28px 0;
+  }
+  .policy b { color: var(--accent); }
+
+  /* 섹션 구분자 */
+  .sechead {
+    font-family: var(--serif);
+    margin: 64px 0 8px; padding-bottom: 10px; border-bottom: 2px solid var(--accent);
+    font-size: 15px; font-weight: 700; color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* 30초 요약 */
+  .summary { counter-reset: sm; margin: 20px 0 8px; }
+  .summary .itm {
+    display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eef1f6;
+    font-size: 15px; line-height: 1.8;
+  }
+  .summary .itm::before {
+    counter-increment: sm; content: counter(sm);
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin-top: 4px;
+  }
+  .summary b { color: var(--accent); }
+
+  /* 아이템 기사 */
+  .item { margin: 44px 0 0; }
+  .item .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .item h2 { font-family: var(--serif); font-size: clamp(19px, 2.8vw, 25px); font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+  .hanmadi {
+    border-left: 4px solid var(--accent); background: #f6f9fe;
+    padding: 13px 18px; border-radius: 0 10px 10px 0;
+    font-size: 15px; font-weight: 700; color: var(--accent); line-height: 1.7; margin-bottom: 18px;
+  }
+  .hanmadi::before { content: "In one line"; display: block; font-size: 10.5px; letter-spacing: 2px; opacity: 0.65; margin-bottom: 4px; text-transform: uppercase; }
+  .item p.body { font-size: 15.5px; margin-bottom: 16px; }
+  .item p.body b, ul.arrows b { color: var(--accent); }
+
+  ul.arrows { list-style: none; margin: 0 0 16px; }
+  ul.arrows li {
+    font-size: 14.5px; line-height: 1.8; padding: 10px 0 10px 26px;
+    position: relative; border-bottom: 1px solid #f0f3f8;
+  }
+  ul.arrows li:last-child { border-bottom: none; }
+  ul.arrows li::before { content: "►"; position: absolute; left: 2px; top: 12px; color: var(--accent2); font-size: 10px; }
+
+  .caveat {
+    background: #fbfaf3; border: 1px solid #e8e4c9; border-radius: 10px;
+    padding: 12px 17px; font-size: 13.5px; color: var(--warn); line-height: 1.75; margin-bottom: 14px;
+  }
+  .caveat b { font-weight: 800; }
+
+  .src a, .lensbox a, p.body a, ul.arrows a { color: var(--accent2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .src a:hover, .lensbox a:hover { text-decoration-style: solid; }
+  .src { font-size: 12px; color: var(--muted); line-height: 1.75; padding-top: 4px; }
+  .bdg {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-size: 10px; font-weight: 700; margin-right: 4px; vertical-align: 1px;
+  }
+  .bdg.r { background: var(--good-bg); color: var(--good); }
+  .bdg.p { background: #fff3cd; color: var(--warn); }
+  .bdg.x { background: #fde8e8; color: #b03030; }
+  .bdg.o { background: #f1f5f9; color: #4a5568; }
+
+  table.box { border-collapse: collapse; width: 100%; margin: 18px 0 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.box th { background: var(--accent); color: #fff; font-size: 13.5px; padding: 11px 15px; text-align: center; }
+  table.box td { border-top: 1px solid var(--line); font-size: 13.5px; padding: 11px 15px; line-height: 1.75; vertical-align: middle;  text-align: center; }
+  table.box td:first-child { font-weight: 800; color: var(--accent); white-space: nowrap; }
+  table.box td small { color: var(--sub); display: block; margin-top: 6px; }
+  .tablewrap { overflow-x: auto; }
+
+  .lensbox {
+    background: #f8fafd; border: 1px solid var(--line); border-left: 5px solid var(--accent);
+    border-radius: 12px; padding: 22px 26px; margin: 20px 0;
+  }
+  .lensbox h3 { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+  .lensbox p { font-size: 14.5px; line-height: 1.9; margin-bottom: 12px; }
+  .lensbox p:last-child { margin-bottom: 0; }
+  .lensbox b { color: var(--accent); }
+
+  .footer {
+    background: var(--accent); color: rgba(255,255,255,0.85);
+    padding: 40px 20px 48px; text-align: center; font-size: 12.5px; line-height: 2;
+  }
+  .footer b { color: #fff; }
+  .footer a { color: #cfe0f7; }
+
+  .totop {
+    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; box-shadow: 0 4px 14px rgba(0,45,114,0.3);
+  }
+
+  @media (max-width: 640px) {
+    .hero .inner { padding: 52px 18px 44px; }
+    .article { padding: 32px 16px 64px; }
+  }
+</style>
+
+<style id="design-upgrade">
+  /* ===== 디자인 업그레이드 (2026-08-28) — 6개 글로벌 대학 발행물 비교 근거 ===== */
+  :root { --rail: 250px; --col: 720px; --gap: 56px; --ink2: #2b3446; --fog: #f5f7fa; --rule: #d9dee7; }
+  body { line-height: 1.78; }
+
+  /* 마스트헤드: 얇게(THE 56px·Columbia 66px 수준), 아카이브 경로 */
+  .masthead .inner { padding: 9px 20px; max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px); }
+  .masthead .brand { font-size: 12px; letter-spacing: 1.5px; }
+  .masthead .brand small { display: none; }
+  .masthead .crumb { font-size: 12px; color: var(--muted); }
+  .masthead .crumb a { color: var(--accent2); text-decoration: none; font-weight: 700; }
+  .masthead .crumb a:hover { text-decoration: underline; }
+  .masthead .crumb span::before { content: "›"; margin: 0 7px; color: var(--rule); }
+
+  /* 기사 헤더 */
+  .hero .inner { max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px); padding: 44px 20px 30px; }
+  .hero h1 { max-width: 820px; letter-spacing: -0.2px; }
+  .hero .lede { max-width: 680px; font-size: 16px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; }
+  .hero .meta b { font-weight: 700; }
+
+  /* 2단 그리드: 본문 + 우측 레일 */
+  .paper .article {
+    display: grid; grid-template-columns: minmax(0, var(--col)) var(--rail);
+    column-gap: var(--gap); max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px);
+    padding: 36px 20px 72px;
+  }
+  .paper .article > * { grid-column: 1; min-width: 0; }
+  .paper .article > .rail { grid-column: 2; grid-row: 1 / span 600; align-self: start; position: sticky; top: 58px; }
+  .paper .article > .toc { display: none; }
+
+  .rail { font-size: 12.5px; color: var(--sub); }
+  .rail .rlabel { font-size: 10.5px; letter-spacing: 2px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+  .rail nav a {
+    display: block; padding: 6px 0 6px 12px; border-left: 2px solid var(--rule);
+    color: var(--sub); text-decoration: none; line-height: 1.45;
+  }
+  .rail nav a:hover { color: var(--accent); }
+  .rail nav a.on { border-left-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .rail .rbox { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .rail .legend .bdg { margin-right: 6px; }
+  .rail .legend div { margin: 5px 0; line-height: 1.5; }
+  .rail .cite { font-size: 12px; line-height: 1.6; color: var(--ink2); word-break: normal; }
+  .rail button.copy {
+    margin-top: 8px; font: inherit; font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--fog); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  .rail button.copy:hover { background: var(--accent-soft); }
+  .rail button.copy:focus-visible, .rail nav a:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+  /* 본문 타이포 */
+  .item p.body { font-size: 16px; line-height: 1.8; }
+  ul.arrows li { font-size: 15px; line-height: 1.78; }
+  .lensbox p { font-size: 15px; line-height: 1.82; }
+  .summary .itm { font-size: 15.5px; line-height: 1.75; }
+  .hanmadi { font-size: 15.5px; }
+
+  /* 시그니처: 여백에 걸린 명조 장부 숫자 */
+  .item { position: relative; }
+  .item .no {
+    position: absolute; left: -76px; top: -6px; width: 60px; height: auto;
+    background: none; color: var(--accent); font-family: var(--serif);
+    font-size: 44px; font-weight: 900; line-height: 1; text-align: right; letter-spacing: -1px;
+  }
+  .sechead { font-size: 14px; letter-spacing: 1.5px; }
+
+  /* 말미(참고문헌·다른 호·구독) */
+  .endmatter { margin-top: 64px; }
+  .endmatter .sechead { margin-top: 44px; }
+  ol.refs { padding-left: 0; list-style: none; counter-reset: ref; }
+  ol.refs li {
+    position: relative; padding: 9px 0 9px 36px; border-bottom: 1px solid #f0f3f8;
+    font-size: 13.5px; line-height: 1.65; color: var(--ink2);
+  }
+  ol.refs li::before {
+    counter-increment: ref; content: counter(ref);
+    position: absolute; left: 0; top: 10px; font-family: var(--serif); font-weight: 700; color: var(--accent);
+  }
+  ol.refs li a { color: var(--accent2); text-decoration: underline dotted; text-underline-offset: 3px; }
+  ol.refs li small { color: var(--muted); margin-left: 6px; }
+  .issues { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .issues a {
+    display: block; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 10px;
+    text-decoration: none; color: var(--ink); background: #fff;
+  }
+  .issues a:hover { border-color: var(--accent2); }
+  .issues .v { font-size: 11px; color: var(--accent2); font-weight: 700; letter-spacing: 0.5px; }
+  .issues .t { font-family: var(--serif); font-size: 14.5px; font-weight: 700; line-height: 1.5; margin-top: 3px; }
+  .subscribe {
+    margin-top: 20px; padding: 18px 22px; background: var(--fog); border: 1px solid var(--rule); border-radius: 10px;
+    font-size: 14px; line-height: 1.7; color: var(--ink2);
+  }
+  .subscribe b { color: var(--accent); }
+  .subscribe a { color: var(--accent2); font-weight: 700; }
+  .totop { display: none; }
+
+  /* 좁은 화면: 레일 접고 칩 내비 sticky */
+  @media (max-width: 1079px) {
+    .paper .article { display: block; max-width: 780px; }
+    .paper .article > .rail { display: none; }
+    .paper .article > .toc { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; position: sticky; top: 44px; z-index: 40; background: rgba(255,255,255,0.97); padding: 8px 0; margin: 0 0 8px; border-bottom: 1px solid var(--rule); }
+    .paper .article > .toc::-webkit-scrollbar { display: none; }
+    .paper .article > .toc a { white-space: nowrap; flex: 0 0 auto; }
+    .item .no { position: static; font-size: 30px; text-align: left; width: auto; margin-bottom: 8px; display: block; }
+  }
+  @media (max-width: 640px) {
+    .issues { grid-template-columns: 1fr; }
+    .hero .meta { gap: 4px 14px; }
+    .masthead .brand { white-space: nowrap; font-size: 11px; letter-spacing: 1px; }
+    .masthead .crumb span { display: none; }
+  }
+
+  /* 인쇄: 내비·레일·CTA 숨기고 링크 URL 노출 */
+  @media print {
+    .masthead, .rail, .toc, .subscribe, .issues, .totop { display: none !important; }
+    body { background: #fff; color: #000; line-height: 1.6; }
+    .paper .article { display: block; max-width: none; padding: 0; }
+    .jband { display: none; }
+    .hero { border: 0; }
+    .footer { background: none; color: #333; padding: 12px 0; }
+    .src a::after, ol.refs a::after { content: " (" attr(href) ")"; font-size: 11px; color: #555; }
+    .item, .lensbox, .caveat, table.box { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+
+<style id="vol6-extra">
+  /* 6호 추가: 배지 2종([기관보고서]·[언론]) · 출발점 박스 · 실전 박스 표 왼쪽 정렬·모바일 쌓기 */
+  .rail .cite { overflow-wrap: anywhere; }  /* 인용문 속 긴 URL이 레일 밖으로 넘쳐 가로 스크롤을 만들던 문제 */
+  .bdg.i { background: #dbeafe; color: #1a4a9b; }
+  .bdg.n { background: #f1f5f9; color: #4a5568; }
+  .trigger {
+    background: #fffbf0; border: 1px solid #eadfc2; border-left: 5px solid #b8860b;
+    border-radius: 12px; padding: 20px 24px; margin: 30px 0 8px;
+  }
+  .trigger h3 { font-family: var(--serif); font-size: 16.5px; font-weight: 700; color: var(--warn); margin-bottom: 10px; }
+  .trigger > p:not(.src) { font-size: 15px; line-height: 1.85; margin-bottom: 12px; }
+  .trigger b { color: var(--warn); }
+  .trigger .src a { color: var(--accent2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .item em, .lensbox em, .summary em, .trigger em, .caveat em { font-style: normal; text-decoration: underline; text-decoration-color: #9fb8dc; text-underline-offset: 3px; }
+  table.box.practical td { vertical-align: top; }
+  table.box.practical td:nth-child(2) { text-align: left; }
+  table.box.practical td:first-child { white-space: normal; min-width: 6.5em; }
+  @media (max-width: 640px) {
+    table.box.practical, table.box.practical tbody, table.box.practical tr, table.box.practical td { display: block; width: 100%; }
+    table.box.practical tr:first-child { display: none; }
+    table.box.practical tr + tr { border-top: 2px solid var(--accent); }
+    table.box.practical td { text-align: left; border-top: 1px solid var(--line); }
+    table.box.practical td:first-child { background: var(--fog); }
+    table.box.practical td:nth-child(3)::before { content: "Criterion — "; font-weight: 800; color: var(--accent); }
+    .trigger { padding: 16px 16px; }
+  }
+  @media print { .trigger { break-inside: avoid; } }
+</style>
+
+
+<style id="vol7-extra">
+  /* 7호: 주색 #012169(이 페이지만) · 근거 각주 · 용어 · 2단 대비 · 카드 · 규칙 목록 · 강제 상자 · 축소 상자 */
+  html:root { --accent: #012169; --muted: #5a6478; }  /* html:root = 뒤에 오는 journal.css 의 :root 보다 우선 */  /* --muted: 공통 #718096(3.95:1) → 이 페이지만 약 5.9:1 */
+  .nw { white-space: nowrap; }
+  .jband { background: #012169; }
+  sup.fn { font-size: 11px; line-height: 1; margin-left: 1px; }
+  sup.fn a { color: var(--accent2); text-decoration: none; font-weight: 700; }
+  p.basis { font-size: 12.5px; line-height: 1.65; color: #4a5568; margin: 6px 0 0; scroll-margin-top: 80px; }
+  p.basis b { color: var(--accent); }
+  p.subtitle { font-size: 14px; color: #4a5568; margin: -4px 0 12px; line-height: 1.65; }
+  .glossary { margin: 18px 0 6px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+  .glossary h3 { font-size: 13px; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+  .glossary dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; line-height: 1.6; }
+  .glossary dt { font-weight: 700; color: var(--accent); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 6px; }
+  .compare .col { border: 1px solid #c9d6ea; border-top: 3px solid var(--accent); border-radius: 8px; padding: 12px 14px; background: #fff; }
+  .compare .col h4 { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+  .compare ul { list-style: none; padding: 0; font-size: 14px; line-height: 1.65; }
+  .compare li::before { content: "· "; color: var(--accent2); }
+  .compare-cap { font-weight: 700; color: var(--accent); margin-top: 14px; font-size: 14.5px; }
+  .compare-foot { font-size: 13px; color: #4a5568; margin-bottom: 10px; }
+  table.card { width: 100%; border-collapse: collapse; margin: 10px 0; border: 1px solid #c9d6ea; font-size: 14.5px; }
+  table.card th[scope=col] { background: #e9eef6; color: var(--accent); text-align: left; padding: 7px 10px; }
+  table.card th[scope=row] { width: 9.5em; color: var(--accent); text-align: left; vertical-align: top; padding: 6px 10px; border-top: 1px solid #d8e4f4; white-space: nowrap; }
+  table.card td { padding: 6px 10px; border-top: 1px solid #d8e4f4; line-height: 1.65; }
+  .pbox { background: #f0f6ff; border: 1px solid #d8e4f4; border-radius: 12px; padding: 18px 20px; }
+  .pbox h3 { font-size: 15.5px; color: var(--accent); margin: 16px 0 8px; }
+  .pbox p.lead, .pbox p.note { font-size: 14.5px; line-height: 1.75; margin: 6px 0; }
+  table.opts { width: 100%; border-collapse: collapse; background: #fff; font-size: 14.5px; }
+  table.opts th[scope=row] { width: 8.5em; text-align: left; vertical-align: top; color: var(--accent); padding: 8px 10px; border: 1px solid #d8e4f4; }
+  table.opts td { padding: 8px 12px; border: 1px solid #d8e4f4; line-height: 1.7; }
+  ol.rules { background: #fff; border: 1px solid #9fb8dc; border-radius: 8px; padding: 10px 14px 10px 40px; font-size: 14.5px; line-height: 1.65; }
+  ol.rules li { padding: 4px 0; border-bottom: 1px solid #eef2f8; }
+  ol.rules li:last-child { border-bottom: 0; }
+  ol.rules li small { display: block; color: #4a5568; font-size: 13px; }
+  .pbox p.clauses { font-size: 12.5px; color: #5a6578; margin: 4px 0 10px; padding-top: 4px; border-top: 1px dashed #d8e4f4; }
+  .enforce { background: #fff; border: 1px solid #9fb8dc; border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; line-height: 1.75; margin: 10px 0; }
+  .item.minibox { background: #f7f8fa; border: 1px solid #dde3ec; border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; }
+  .item.minibox h2 { font-size: 18px; }
+  .item.minibox p.body { font-size: 15px; }
+  .contact { margin: 26px 0 0; padding-top: 14px; border-top: 2px solid var(--accent); font-size: 15px; }
+  .contact a { color: var(--accent2); }
+  .policy-bottom { margin-top: 18px; }
+  /* v1.9 */
+  .hero p.sub { font-size: 16px; color: #3b4a66; margin: -4px 0 10px; font-weight: 600; }
+  p.gnote { font-size: 13px; color: #4a5568; background: #f7f8fa; border: 1px solid #dde3ec; border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; line-height: 1.65; }
+  .guide { margin: 18px 0 8px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px; background: #fff; scroll-margin-top: 72px; }
+  .guide h3 { font-size: 16px; color: var(--accent); margin-bottom: 8px; }
+  table.gtab { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.gtab th[scope=col] { background: #e9eef6; color: var(--accent); text-align: left; padding: 7px 9px; border: 1px solid #c9d6ea; }
+  table.gtab td { padding: 8px 9px; border: 1px solid #d8e4f4; line-height: 1.6; vertical-align: top; }
+  table.gtab td a.ty { font-weight: 700; }
+  table.gtab small { display: block; color: #4a5568; font-size: 12.5px; }
+  .guide p.gfoot { font-size: 13.5px; color: #333; margin: 8px 0 0; line-height: 1.7; }
+  .jump { font-size: 14px; margin: 10px 0 0; line-height: 1.9; }
+  .jump b { color: var(--accent); margin-right: 6px; }
+  .glossary h3 small { font-weight: 400; color: #4a5568; letter-spacing: 0; }
+  .endnotes p.basis { border-top: 1px solid #eef2f8; padding-top: 6px; }
+  @media (max-width: 640px) {
+    .compare { grid-template-columns: 1fr; }
+    .glossary dl { grid-template-columns: 1fr; }
+    .glossary dd { margin-bottom: 6px; }
+    table.opts th[scope=row] { width: 6.5em; }
+    table.card th[scope=row] { width: 7.5em; white-space: normal; }
+  }
+</style>
+<!-- journal-layer -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../../assets/journal.css">
+<script src="../../assets/journal.js" defer></script>
+<!-- /journal-layer -->
+</head>
+<body data-vol="7">
+
+<div class="masthead">
+  <div class="inner">
+    <div class="brand">DGIST CTL · AI in Teaching Trend Report</div>
+    <div class="crumb"><a href="../">Archive</a><span>Vol. 1, No. 7 (Dec. 2026)</span><a href="../../vol7/" style="margin-left:14px">한국어</a></div>
+  </div>
+</div>
+
+<div class="jband"></div>
+<div class="hero">
+  <div class="inner">
+    <div class="arttype">Report</div>
+    <h1>Even the Specifications Were Written by the Agent — What to Grade Instead of the Product</h1>
+    <p class="sub">Coding, lab, essay, problem-set and research-code courses — with operating cards by course type</p>
+    <p class="lede">Even the specifications meant to keep students in control were written by the agent. This issue sets out the case for grading what students specify, review and can explain instead of what they ship — with its evidence and limits, policy wording and a rubric aligned with the DGIST guidelines, and operating cards adapted for large coding, lab, essay, problem-set and research-code courses.</p>
+    <div class="meta">
+      <b>AI in Teaching Trend Report</b> · Vol. 1, No. 7 (Dec. 2026)<br>
+      Published by DGIST Center for Teaching &amp; Learning (CTL) · Contact: ctl@dgist.ac.kr
+    </div>
+  </div>
+</div>
+
+<div class="paper">
+<div class="article">
+    <aside class="rail" aria-label="Article guide">
+      <div class="rlabel">In this article</div>
+      <nav id="railnav"></nav>
+      <div class="rbox">
+        <div class="rlabel">Evidence grades</div>
+        <div class="legend">
+          <div><span class="bdg r">[Research]</span>Peer-reviewed research</div>
+          <div><span class="bdg p">[Preprint]</span>Preprint</div>
+          <div><span class="bdg i">[Institutional Report]</span>Report issued by an institution</div>
+          <div><span class="bdg o">[Open Resource]</span>Practical guidance &amp; tools</div>
+        </div>
+      </div>
+      <div class="rbox">
+        <div class="rlabel">Cite this article</div>
+        <div class="cite" id="citetext"></div>
+        <button class="copy" id="copycite" type="button">Copy citation</button>
+      </div>
+    </aside>
+
+
+    <div class="toc">
+    <a href="#start">Where to start for your course</a>
+    <a href="#sec1">① Diagnosis (1–2)</a>
+    <a href="#sec2">② Design Principles (3–4)</a>
+    <a href="#sec3">③ Practice Box</a>
+    <a href="#sec4">④ DGIST Application (5–6)</a>
+    <a href="#sec5">⑤ Contrasting Evidence (7–8)</a>
+    <a href="#sec6">⑥ Editor's Lens</a>
+  </div>
+
+  <p class="gnote">Clause labels: “instructor guideline” and “learner guideline” (Korean 가. and 나.) refer to the two parts of the DGIST Guidelines on the Ethical Use of AI in Teaching and Learning (e.g., learner guideline 5.1.1). The guidelines take effect in Spring 2027 and are not yet published, so we do not link them; the final text will be announced separately once released.</p>
+
+  <div class="sechead">30-Second Summary — If You're Busy, Stop Here</div>
+  <div class="summary">
+    <div class="itm"><span><b>AI can now write even the drafts and records we collect in order to see the process.</b> In the first assignment of one university software-development course, 191 (69%, a lower bound) of the 277 specifications meant to keep the agent under student control were added in commits marked as written by an agent<sup class="fn"><a href="#fn2">[2]</a></sup>. It is a preprint covering one course and one assignment. A pre-lab report or an essay outline may be in the same position (this issue's interpretation).</span></div>
+    <div class="itm"><span><b>The authors recommend grading what students specify, review and can explain, rather than what they ship.</b> Carnegie Mellon University's (CMU) <span class="nw">17-214</span> allows and expects agents and collects transcripts; Stanford's CS336 tells the agent to act as a teaching assistant only.</span></div>
+    <div class="itm"><span><b>Ready for your Spring 2027 syllabus (Practice Box) — policy wording for the three DGIST categories (Prohibited, Limited use, Permitted), a one-page rubric, repository rules, and defense questions with a plan.</b> These are this issue's untested proposals. Rubrics, defense questions and TA-time calculations adapted by course type are linked from the “Where to start” table right below.</span></div>
+    <div class="itm"><span><b>A caution — records can be fabricated, and instruction files are not guaranteed to be followed.</b> In the same study, 1 of the 18 teams rewrote its history to insert backdated specifications<sup class="fn"><a href="#fn6">[6]</a></sup>, which came to light in GitHub's activity log outside the repository. So check understanding through the student's explanation (the defense) and protect the history with repository settings. The defense is a learning check, kept separate from any academic-misconduct procedure.</span></div>
+    <p class="src">[number] refers to the basis note of the same number at the end of the page (denominator, location in the original, date accessed).</p>
+  </div>
+
+  <div class="guide" id="start">
+    <h3>Where to start for your course</h3>
+    <div class="tablewrap"><table class="gtab"><tr><th scope="col">Course type</th><th scope="col">What students write first</th><th scope="col">Card</th></tr><tr><td><a class="ty" href="cards/#card-code">Large coding course</a><small>60 or more students, coding in every assignment, 1–2 TAs</small></td><td>A specification draft pushed before the deadline</td><td><a href="cards/#card-code">Open card</a></td></tr><tr><td><a class="ty" href="cards/#card-lab">Lab and data analysis</a><small>Weekly lab reports, students in pairs</small></td><td>The decision criteria in a pre-lab report submitted before the experiment</td><td><a href="cards/#card-lab">Open card</a></td></tr><tr><td><a class="ty" href="cards/#card-essay">Essay and presentation</a><small>No coding, drafts and revisions</small></td><td>A one-sentence thesis and outline written in class</td><td><a href="cards/#card-essay">Open card</a></td></tr><tr><td><a class="ty" href="cards/#card-problem">Problem set and calculation</a><small>Weekly problem sets and exams</small></td><td>A one-line solution approach for each problem</td><td><a href="cards/#card-problem">Open card</a></td></tr><tr><td><a class="ty" href="cards/#card-research">Research code</a><small>Shared repositories in a graduate lab</small></td><td>Functional requirements and how to check them</td><td><a href="cards/#card-research">Open card</a></td></tr></table></div>
+    <p class="gfoot">For coding projects or capstones of about 30 students, see the “30 students” row, “Everyone defends” column, in the table in section 8 of the large coding course card. The defense script to hand to TAs is in the common card, which applies to every course. <a href="cards/#card-common">Common card — defense script for TAs and first steps</a></p>
+    <p class="jump"><b>Go to</b><a href="cards/">Course cards</a> · <a href="#sec3">Practice Box (wording, rubric, repository rules, defense)</a> · <a href="#notes">Basis notes</a> · <a href="../../vol7/">한국어판</a></p>
+  </div>
+
+  <div class="glossary"><h3>Terms used in this issue <small>— all courses</small></h3><dl><dt>Defense (oral check)</dt><dd>an oral check of about 5 minutes in which the student explains the submission aloud; unlike a thesis defense, it only asks whether the student understands. This issue calls it a “defense” for short; in a syllabus students will read, we suggest writing “defense (oral check)”</dd><dt>Agent vs. chatbot</dt><dd>a chatbot (a chat-window AI) returns answers as text; an agent (Claude Code and the like) edits files and runs commands itself and carries an assignment through to the end</dd><dt>Specification</dt><dd>a document the student writes first, telling an AI agent what to build and how to check it; in other courses this place is taken by the pre-lab report, the essay thesis and outline, or the solution approach for a problem</dd><dt>Acceptance criterion</dt><dd>a concrete condition for judging whether a result is correct (e.g., “an empty input produces an error message”; in a lab, the decision criterion)</dd><dt>Change record</dt><dd>what the student changed in the AI output or in their own draft, and why (rubric B)</dd><dt>AI use note</dt><dd>a section at the end of an assignment stating the tool, the stage and what was changed (rubric E)</dd><dt>Oral explanation</dt><dd>the same as a “spoken explanation”; the body text says “oral”, while the student-facing policy wording, rubric, cards and email say “spoken explanation”</dd></dl></div>
+  <div class="glossary"><h3>Terms used in this issue <small>— coding courses</small></h3><dl><dt>Repository · commit</dt><dd>the place where assignment files are kept, and the record of each single change left there</dd><dt>Author line</dt><dd>a line at the end of a commit message saying who wrote it, such as “Agent: none” (written by the student) or “Agent: Claude Code”</dd><dt>Branch · push</dt><dd>a line of work (the default branch is the one graded) and sending commits from one's own computer to the GitHub server</dd><dt>Force push</dt><dd>overwriting a repository's commit history</dd><dt>Protection rule</dt><dd>a repository setting that blocks force pushes and deletion on the default branch (set by an admin)</dd><dt>AGENTS.md</dt><dd>a rules file the agent reads before it starts work; the instructor places it at the top of the assignment repository</dd><dt>transcripts/</dt><dd>the repository folder for the student's conversations with the agent</dd></dl></div>
+
+  <div class="trigger">
+    <h3>Opening scene — “I've been sent a lot of reports written by AI”</h3>
+    <p>A student in the final year of an engineering degree wrote on a personal blog that a supervisor said, “I've been sent a lot of reports written by AI.”<sup class="fn"><a href="#fn1">[1]</a></sup> The writer added that “you are strongly encouraged to explore the use of AI” in assignment documents soon read as a disadvantage for anyone who did not. <b>It is one person's account, and it names no course, university or country.</b> We use it not as evidence but as a scene showing how a line of encouragement can read to a student (item 2).</p>
+    <p class="src">
+      <span class="bdg o">[Open Resource]</span>Scene: <a href="https://em-online.bearblog.dev/i-can-tell-you-wrote-this-yourself/" target="_blank" rel="noopener">Em, “I can tell you wrote this yourself”, personal blog (Nov. 19, 2026)</a> — one person's account, used only as a scene, accessed Nov. 27, 2026 · found via GeekNews 37519
+    </p>
+  </div>
+
+  <div class="sechead" id="sec1">① Diagnosis · When the Agent Writes the Controls</div>
+
+  <div class="item">
+    <div class="no">1</div>
+    <h2>Agents wrote 69% of the specifications meant to keep students in control</h2>
+    <p class="subtitle">191 of 277 specifications from 18 teams<sup class="fn"><a href="#fn2">[2]</a></sup>. A lower bound: the 83 specifications with undeclared authorship were not counted as the agent's (the denominator is all 277)<sup class="fn"><a href="#fn2">[2]</a></sup></p>
+    <div class="hanmadi">The agent wrote even the documents the assignment required so that students would control the agent. Grading only the product cannot tell who did the thinking and who did the checking.</div>
+    <p class="body">The preprint analyzes the first assignment of an elective course on AI-assisted software development at one Latin American university. Eighteen teams of two (36 students submitted) had to release an app with at least 100,000 lines of code and follow specification-driven development, writing specifications first and building to them<sup class="fn"><a href="#fn3">[3]</a></sup>. The specifications were how students told the agent what to build — in effect, <b>the mechanism meant to keep students in control</b>.</p>
+    <p class="body">The researchers traced each specification through the authorship markers on its commits (an “Agent:” trailer, a co-author line, a bot author). “Of the 277 specifications, 191 (69%) were added by commits attributed to an agent”, and 83 (30%) came from commits that did not declare their origin<sup class="fn"><a href="#fn2">[2]</a></sup>. As the authors note, “Undeclared does not mean handwritten”. The 69% is therefore a <b>lower bound</b> that leaves those 83 out of the agent's share<sup class="fn"><a href="#fn2">[2]</a></sup>.</p>
+    <p class="body">The students' self-reports point the same way. The 33 survey respondents (92% of those who submitted)<sup class="fn"><a href="#fn3">[3]</a></sup> credited themselves with a median of 50% of the project's ideas and 20% of the final code<sup class="fn"><a href="#fn4">[4]</a></sup>. Of the respondents, 58% disagreed that they could explain any part of the code to a colleague, and 55% disagreed that they could modify the code without the agent<sup class="fn"><a href="#fn5">[5]</a></sup>.</p>
+    <p class="body">The authors conclude: “Teaching with agents should therefore assess what students specify, review, and can explain, rather than what they ship, and <b>enforce the engineering process with tools</b> rather than trusting it to students or agents.”</p>
+    <div class="caveat"><b>Caveats</b> — One university, one course, one first assignment. It is a preprint (submitted to ICSE SEET), and the shares of ideas and code and the ability to explain are self-reported. The authors themselves plan to evaluate the recommendation in the next offering. Read it not as “students are like this” but as “this was observed under this assignment design.”</div>
+    <p class="src">
+      <span class="bdg p">[Preprint]</span>Source: <a href="https://arxiv.org/abs/2611.21501" target="_blank" rel="noopener">Pinto et al., arXiv:2611.21501v1 [cs.SE] (posted Nov. 16, 2026; submitted to ICSE SEET, not yet peer-reviewed)</a> — 18 teams, 33 survey respondents, accessed Nov. 27, 2026
+    </p>
+  </div>
+
+  <div class="item">
+    <div class="no">2</div>
+    <h2>“I've been sent a lot of reports written by AI” — when encouragement reads as obligation</h2>
+    <div class="hanmadi">A single line saying “use of AI is encouraged” can read to a student as “use it or fall behind.” It is better to state plainly in the syllabus what is permitted and what is graded.</div>
+    <p class="body">The writer from our opening scene also recalled: “The hardest class of my degree was spent in a brick-walled windowless computer lab prompting an AI for eight hours a day.”<sup class="fn"><a href="#fn1">[1]</a></sup> What the post shows is <b>the gap between wording and expectation</b>. An instructor may write “encouraged” to keep options open, while students read it as a grading criterion.</p>
+    <p class="body">CMU <span class="nw">17-214</span> (item 3) closes this gap from the other side: it states openly that agents are “allowed and expected” on assignments, and says what is graded instead.</p>
+    <p class="body"><b>Takeaway</b> If the AI wording in a syllabus states not only whether AI is allowed but also what students who use it and students who do not will be graded on, misunderstandings are likely to decrease (the last sentence of the “Permitted” statement in Practice Box 1). We did not find a study showing that changing the wording reduced them.</p>
+    <p class="src">
+      <span class="bdg o">[Open Resource]</span>Scene: <a href="https://em-online.bearblog.dev/i-can-tell-you-wrote-this-yourself/" target="_blank" rel="noopener">Em, personal blog</a> — as in the opening scene
+    </p>
+  </div>
+
+  <div class="sechead" id="sec2">② Design Principles · Two Ends of the Spectrum</div>
+
+  <div class="item">
+    <div class="no">3</div>
+    <h2>Two ends — CMU <span class="nw">17-214</span> “allowed and expected,” Stanford CS336 “TA only”</h2>
+    <div class="hanmadi">One side lets the agent write code and collects the conversation transcripts. The other tells the agent not to write code and to help by explaining. They look like opposites, yet both put their rules in public documents.</div>
+    <p class="body">The course page of <b>CMU <span class="nw">17-214/514</span> (Fall 2026)</b> states: “Agents are allowed and expected on assignments and labs, under the transcript policy above. You are fully responsible for everything an agent produces under your direction (correctness, licensing, and consequences).” The detailed policies add: “We assume everything in your repository was produced with an agent in the loop” and “We grade how you directed, verified, and controlled that work.” Claude Code is the officially supported tool, but other tools are allowed if they can export a complete transcript. Each assignment submission includes the raw agent transcripts, committed to a transcripts/ directory in the repository (labs, which use public repositories, are excepted). “No agents are allowed on exams, lab explanations to your TA, or assignment defenses.”</p>
+    <p class="body">In <b>Stanford CS336</b>, the AGENTS.md of the Assignment 1 repository addresses the agent directly. Its first section is headed “Primary Role: Teaching Assistant, Not Solution Generator”. It bars writing code or pseudocode, giving solutions, completing TODO sections, editing the student's code, running commands and pointing to third-party implementations, while allowing low-level programming help, conceptual questions and review of code the student wrote. Requests that cross the line are refused and redirected to explanation and debugging guidance. It is not a course-wide policy.</p>
+    <p class="compare-cap">One question, two answers — should the agent be trusted with assignment code?</p>
+    <div class="compare">
+      <div class="col"><h4>CMU <span class="nw">17-214</span> · allowed and expected</h4><ul><li>The agent may write code</li><li>In return, transcripts are committed to transcripts/</li><li>Graded: directing, verifying, controlling</li><li>Barred from exams, lab explanations, defenses</li><li>Rules live in course policy documents students follow</li></ul></div>
+      <div class="col"><h4>Stanford CS336 · TA only</h4><ul><li>The agent writes no code or solutions</li><li>It explains, guides debugging, reviews code</li><li>Low-level help and conceptual questions allowed</li><li>Over the line: refuse and pivot to explanation</li><li>Rules live in the AGENTS.md the agent reads</li></ul></div>
+    </div>
+    <p class="compare-foot">Both are published course materials; we did not find a study comparing which serves learning better.</p>
+    <ul class="arrows">
+      <li><b>Takeaway</b> Most courses will sit somewhere between these two ends. In the categories of the DGIST guidelines, CS336 is close to “Limited use” and CMU to “Permitted” (the guidelines have no category matching CMU's “expected”). Whichever you choose, we recommend <b>also writing the rules into the assignment repository</b>, so that students and the agent see the same rules.</li>
+    </ul>
+    <p class="src">
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://github.com/CMU-17-214/f2026/blob/3e16076b71a25b5b72404d7237712bd6f366b1e8/README.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> Fall 2026 course page (README.md, commit 3e16076, Nov. 24, 2026)</a> — “Collaboration policy”, “Grading” and others, accessed Nov. 27 and Nov. 30, 2026<br>
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://github.com/CMU-17-214/f2026/blob/974cb0bb20396bbf1205204c283454d32157d6c9/policies.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> Fall 2026 detailed policies (policies.md, commit 974cb0b, Oct. 5, 2026)</a> — “Transcripts”, “Privacy”, “Cost” and others, accessed Nov. 27, 2026<br>
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://github.com/stanford-cs336/assignment1-basics/blob/6191c1a18088ec6edce02bad4451e445193abb8b/AGENTS.md" target="_blank" rel="noopener">Stanford CS336 assignment1-basics, AGENTS.md (last commit to the file 6191c1a, Mar. 30, 2026, MIT)</a> — not a course-wide policy, accessed Nov. 27, 2026
+    </p>
+  </div>
+
+  <div class="item">
+    <div class="no">4</div>
+    <h2>What to grade — design, review, explanation. Submitting transcripts earns a small share of the grade; their content is spot-checked, not scored</h2>
+    <div class="hanmadi">Agent-written code says little about a student's ability. What should be graded is the specification draft the student wrote, what the student changed in the agent's draft and why, and a short defense in which the student explains a few acceptance criteria aloud.</div>
+    <p class="body">The authors in item 1 offer two routes. “A course may require a first draft of each specification committed by a student (Agent: none) before any agent edits it, and assess the difference between the student's draft and the final version; or, accepting that the agent drafts, assess the review instead, by asking students to record what they changed in the agent's draft and why.” Either way, “an oral defense of a few acceptance criteria is a cheap check that students understand what they asked for.” That is the authors' judgment from an 18-team course; for 100 students, defending everyone takes about 10 hours by this issue's calculation (Practice Box 4).</p>
+    <p class="body">CMU <span class="nw">17-214</span> handles transcripts this way. According to the course page, “The presence of your transcripts accounts for a small percentage of your assignment grade, but the transcripts themselves are not graded, only spot-checked.” The detailed policies say that transcript content is never graded for polish and prompts and ideas are never scored, but that staff read transcripts together with planning documents and commit history as the record of the process. For every student, “Each assignment's grade (except Assignment 6)”, the last of six, “includes a short spoken defense of one design decision, in office hours (graded for completeness unless the handout says otherwise; …).”</p>
+    <p class="body">Fabricating records carries a heavy penalty. The course page states: “Fabricating transcripts, supervision logs, ADRs, or any other evidence of process is an integrity violation of the same severity as copying code.” At DGIST, sanctions follow the university's academic and disciplinary regulations, so a syllabus can state a course rule such as “fabricating process records is treated like plagiarism.”</p>
+    <p class="body"><b>Takeaway</b> The center of grading shifts from the product to the judgments the student made. The specification draft shows what the student wanted, the changes and reasons show what the student checked, and the defense shows whether the student understood. Transcripts are material for asking about those three (rubric in Practice Box 2).</p>
+    <div class="caveat"><b>Caveats</b> — The two routes and the defense are the authors' recommendations, not measured effects. The CMU policy is likewise a public document in mid-semester, with no learning outcomes reported. The course page was still being edited in November (this issue uses the Nov. 24 commit, accessed Nov. 27 and rechecked Nov. 30).</div>
+    <p class="src">
+      <span class="bdg p">[Preprint]</span>Source: <a href="https://arxiv.org/abs/2611.21501" target="_blank" rel="noopener">Pinto et al., arXiv:2611.21501v1</a> — as in item 1<br>
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://github.com/CMU-17-214/f2026/blob/3e16076b71a25b5b72404d7237712bd6f366b1e8/README.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> course page (README.md)</a> — as in item 3<br>
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://github.com/CMU-17-214/f2026/blob/974cb0bb20396bbf1205204c283454d32157d6c9/policies.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> detailed policies (policies.md)</a> — as in item 3
+    </p>
+  </div>
+
+  <div class="sechead" id="sec3">③ Practice Box · Ready for the Spring 2027 Syllabus</div>
+  <div class="item">
+    <h2>Four things for Spring 2027 course preparation — policy wording, a one-page rubric, repository rules and settings, defense questions and plan</h2>
+    <div class="pbox">
+      <p class="lead">This issue's reconstruction of recommendations from CMU <span class="nw">17-214</span>, Stanford CS336 and the study in item 1, aligned with the DGIST guidelines. <b>Their effect has not been tested.</b> Rubrics, defense questions and TA-time calculations adapted by course type are in the <a href="https://dgist-ctl.github.io/trend/en/vol7/cards/">course cards</a>.</p>
+      <h3>1. AI policy wording for the syllabus — choose one of the three DGIST categories</h3>
+      <p class="note">The DGIST Guidelines on the Ethical Use of AI in Teaching and Learning, to take effect in Spring 2027, recommend (but do not require) that each syllabus state the course's scope of AI use — Prohibited, Limited use or Permitted (Korean: 사용 금지, 제한적 사용, 사용 허용; English names are our translation) — and how students disclose AI use, in the syllabus field for learning ethics or course policy (Korean labels 학습 윤리 / 교과 정책(방침); if you use the English portal and cannot find them, ask CTL). Choose by the learning goal: 1 or 2 if the goal is doing the work oneself, 3 if it is directing and checking AI. Fill in the [ ] fields, and keep or delete the “coding courses” notes in parentheses to suit your course (notes for other course types are in section 2 of each course card).</p>
+      <div class="tablewrap"><table class="opts"><tr><th scope="row">1. Prohibited</th><td>[Reason: developing ___ yourself is a goal of this course] Students may not use AI tools at any stage of this course — class activities, assignments or exams (coding courses: including AI autocomplete that suggests code). Grading is based on work students produce themselves and on their spoken explanations.</td></tr><tr><th scope="row">2. Limited use</th><td>In assignments for this course, students may use [Permitted tools: ___] only in a teaching-assistant role, such as explanations, hints for finding errors and review comments, and may not have them produce answers or work (coding courses: no writing code or solutions). Students who use AI state the purpose, the reason and the part used in an “AI use note” at the end of the assignment and cite it in [the course's citation style (APA, MLA, etc.)]. Grading is based on work students produce themselves and on their spoken explanations.</td></tr><tr><th scope="row">3. Permitted</th><td>Students may use AI tools in assignments for this course. They disclose what they used in an “AI use note” at the end of the assignment (tool, stage, what was changed) and cite it in [the course's citation style] (coding courses: the author line in each commit and the transcripts). Grading is based not on the product alone but also on the process: the first draft each student writes (coding courses: the specification draft), the review record (what the student changed in the AI output or in their own draft, and why), and the student's spoken explanations (see rubric for weights). Work done without AI is graded by the same criteria.</td></tr></table></div>
+      <p class="note">End all three with: “AI tools may not be used in exams or defenses (students who need assistive technology, e.g. for a disability, arrange it in advance). Do not enter personal information, other students' submissions or non-public course materials into AI tools. Violations are handled under this course's policy and the university's academic and disciplinary regulations.” The instructor decides whether keyword-level autocomplete, spell checkers and translators fall within a ban (the guidelines' definitions), so state that scope too. Example options for spelling, polishing and translation are in the essay and presentation card.</p>
+      <div class="enforce"><b>Two things before you choose “Permitted.”</b><br>① Equal access — give an alternative that lets students finish with free or university-provided tools, and add “If the cost of a tool is a burden, tell me in the first week” (instructor guideline 4.1.2; Chapter 04, section B (AI tool support): university-provided tools will be announced once decided). CMU told students to budget about $100 a month<sup class="fn"><a href="#fn10">[10]</a></sup>.<br>② No input of protected material — even in courses that permit AI, non-public course materials may not be entered into AI tools, including external AI services (learner guideline 5.1.1). If students are to hand an assignment repository to a coding agent, either designate the handout and starter code as public material (as in CS336) or meet both conditions: use an environment that excludes inputs from training at the source (e.g., an enterprise service), and pseudonymize, anonymize or mask identifying information before input.</div>
+      <h3>2. A one-page rubric — one assignment, “Permitted” course (this issue's proposal)</h3>
+      <table class="card"><tr><th scope="col" colspan="2">A. Draft written first · 20 points</th></tr><tr><th scope="row">Evidence</th><td>The first draft submitted before any AI use, by the draft deadline (coding: the specification in an Agent: none commit; lab: the pre-lab report; essay: a one-sentence thesis and outline)</td></tr><tr><th scope="row">Weak (0)</th><td>A list of tasks with no check criteria</td></tr><tr><th scope="row">Meets (1)</th><td>Each item has at least one check criterion (acceptance criterion, decision criterion, evidence plan)</td></tr><tr><th scope="row">Strong (2)</th><td>Covers edge and exception cases with no contradictions</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">B. Review record · 20 points</th></tr><tr><th scope="row">Evidence</th><td>At least two changes to the AI output or the student's own draft, with reasons. If nothing needed changing, two places the student checked and found correct, with how they checked (test, recalculation, comparison) — the number of changes earns no points</td></tr><tr><th scope="row">Weak (0)</th><td>Changes (or checks) listed without reasons or methods</td></tr><tr><th scope="row">Meets (1)</th><td>Reasons tie back to criteria, tests or data</td></tr><tr><th scope="row">Strong (2)</th><td>The problem was reproduced (test, recalculation) and the fix is documented</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">C. Spoken explanation · 20 points (pass/redo if defenses are sampled)</th></tr><tr><th scope="row">Evidence</th><td>Three 5-minute defense questions (notes allowed, no AI). Score each question 0, 1 or 2 and add them up (0–6)</td></tr><tr><th scope="row">Weak (0)</th><td>Cannot answer that question with a specific location in their own work</td></tr><tr><th scope="row">Meets (1)</th><td>Answers with a specific location or input</td></tr><tr><th scope="row">Strong (2)</th><td>Answers and reasons about what would change</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">D. Product · 30 points</th></tr><tr><th scope="row">Evidence</th><td>Automated tests or demo (lab: accuracy of data and analysis; essay: argument, structure and expression)</td></tr><tr><th scope="row">Weak (0)</th><td>Core function or result is wrong</td></tr><tr><th scope="row">Meets (1)</th><td>Core function or result is right</td></tr><tr><th scope="row">Strong (2)</th><td>Passes all check criteria set by the instructor</td></tr></table>
+      <table class="card"><tr><th scope="col" colspan="2">E. Process record submitted · 10 points (completion item)</th></tr><tr><th scope="row">Evidence</th><td>AI use note (coding: Agent: lines and transcripts/), no history rewriting (if rewriting appears, do not handle it through points; use the confirmation step in Practice Box 4)</td></tr><tr><th scope="row">Weak (0)</th><td>Missing → 0 points</td></tr><tr><th scope="row">Meets (1)</th><td>Submitted → 10 points (content not graded, read selectively)</td></tr><tr><th scope="row">Strong (2)</th><td>— (completion item, so no Excellent level)</td></tr></table>
+      <div class="tablewrap"><table class="opts"><tr><th scope="row">1. Scoring</th><td>A and B scale with the level (0, 10 or 20 points). For C, score each of the three questions 0, 1 or 2 and convert the sum (0–6) to 20 points (×20/6; rounded, 0, 3, 7, 10, 13, 17 or 20 points), so answering one question well no longer earns 0. E is 0 or 10. “Completion” means full points for submitting; the content is not graded. For D, you may use your course's existing grading criteria and convert to 30 points. If C is used only as a pass/redo check because defenses are sampled, rescale A, B, D and E (80 points) to 100 (×1.25). With sampled defenses alone, however, students not drawn are graded only on completion items and the product, so the explanation skill this rubric aims at leaves no trace in their grades. In that case we suggest giving C's questions to every student as supervised written items (in an exam or in class) and using oral defenses only to confirm that sampled students' records are their own.</td></tr><tr><th scope="row">2. Adapting</th><td>Students who did not use AI are graded on B through changes to their own draft, and meet E with “AI use note: none” plus their drafts and revision history. For “Prohibited” and “Limited use” courses, make B a record of errors the student found and fixed in their own work, and E the submission of drafts and revision history. If the learning goal is building the product, weight D more; if it is review and judgment, weight B and C more (total 100). Conversations deleted after notifying the instructor, and history removals done by the instructor, do not count as missing or rewritten for E (the instructor records the time and the new commit hash).</td></tr><tr><th scope="row">3. Team grading</th><td>For team assignments, grade A, B and D by team and C individually; record who wrote which part in the draft and commit from one's own account (shared commits carry a Co-authored-by line). In courses where each student writes their own interpretation (e.g., labs in pairs), B can also be individual (lab card).</td></tr><tr><th scope="row">4. Teams and AI input</th><td>Joint work goes into AI tools only when the two conditions in Practice Box 1 ② (a training-excluded environment; pseudonymization, anonymization or masking before input) are met (whether teammates' work is “other students' submissions” is not in the guidelines — this issue's interpretation). If it is unclear whether something may be entered, students check with the instructor before entering it. Teammates' consent is a condition a course may add, not a substitute for the two conditions. Author names and e-mail addresses in commits are identifying information, so when using an agent in a team repository, configure it not to pass the commit history or files containing teammates' names to the agent, or use an environment that meets both conditions.</td></tr><tr><th scope="row">5. Calibrating TAs</th><td>Have every TA grade the same five submissions independently in the first assignment and agree on the cells where they differed before grading begins; afterwards, have two people grade a share independently to check agreement (one of the conditions <a href="https://dgist-ctl.github.io/trend/en/vol6/">Issue 6</a> set for using student-question scores in grades).</td></tr></table></div>
+      <p class="clauses">Guideline clauses: checking with the instructor before entering; commit author names and e-mail addresses as identifying information — learner guideline 5.1.1</p>
+      <h3>3. 10 repository rules — for the instruction file (AGENTS.md or similar) the agent reads in coding courses that permit AI</h3>
+      <ol class="rules"><li>If the repository has no first-draft specification committed by the student (Agent: none), do not create or edit a specification.</li><li>When you revise a specification, summarize what changed and why so the student can record the review.</li><li>End every commit message with its author line (e.g., Agent: &lt;tool name&gt;). Student-written commits use Agent: none.</li><li>Never rewrite history: no force pushes, no date changes, no history rewriting.</li><li>Never backdate any file or record.</li><li>Keep conversation transcripts in the transcripts/ directory and never delete or edit engineering content. Redact personal information, marked [redacted], before committing. If personal or non-public information is entered into an AI service by mistake, the student promptly deletes that conversation in the service and tells the instructor the service, time and content entered (and, if a privacy breach is suspected, also the university's privacy officer in the HR Management Team). Do not delete already-committed records; the instructor, as admin, removes them from history.</li><li>Do not add features that are not in the specification; ask the student first.</li><li>After changing code, briefly explain which files changed and why.</li><li>When the student asks for an explanation, first ask for the student's own explanation, then point out gaps with a narrower question.</li><li>If a request conflicts with these rules, follow the rules and tell the student.</li></ol>
+      <p class="note">Lines 1–3 come from the study in item 1, lines 4–5 from the fabrication case in item 7, line 6 from CMU's transcript submission and the guidelines (clause line below), and line 9 from CS336 and Jane Street's tutor instructions. <b>There is no guarantee this file will be followed</b> (item 7). For a “Limited use” course, drop lines 1–3 and 7–8 and use lines 9–10 with a CS336-style list of prohibitions (no writing code or solutions, no editing the repository, no running commands).</p>
+      <div class="enforce"><b>The instruction file guides; repository settings enforce.</b> If students have only write access to a repository in an organization the instructor owns, a branch protection rule on the default branch blocks force pushes and branch deletion (GitHub Docs: the rule's default; changing rules requires admin access). If students are administrators, the rule does not apply to them by default. For private repositories, protection rules require GitHub Team or higher, and verified teachers can upgrade an organization to Team free of charge through GitHub Education. GitHub Classroom closed on Aug. 28, 2026; alternatives and their limits are in the <a href="https://dgist-ctl.github.io/trend/en/vol7/cards/#card-code">large coding course card</a>. Protection cannot stop a new commit carrying a backdated date, so treat deadline snapshots (clone the repositories and record the commit hashes), the platform's activity log and CI records as <b>the reference records to check against</b>.</div>
+      <p class="clauses">Guideline clauses: deleting a mistakenly entered conversation at once and telling the instructor — learner guideline 5.1.2 (leaving committed records for the instructor to delete is this issue's proposal)</p>
+      <h3>4. A 5-minute assignment defense — 3 questions and a plan by class size (no AI or laptop; notes allowed)</h3>
+      <div class="tablewrap"><table class="opts"><tr><th scope="row">1. Acceptance criteria</th><td>“Pick one acceptance criterion in this specification and give an input that would fail it.”</td></tr><tr><th scope="row">2. Review</th><td>“Pick one change you recorded in your review. Without that change, what would have gone wrong, and with which input?”</td></tr><tr><th scope="row">3. Code location</th><td>“In which file and function is this feature? If you had to change one behavior without AI, where would you edit?”</td></tr></table></div>
+      <table class="card"><tr><th scope="col" colspan="2">Plan by class size — one assignment, assuming 5 minutes per student plus 1 minute for changeover (this issue's calculation)</th></tr><tr><th scope="row">30 students</th><td>Everyone · about 3 hours (office hours or one class session)</td></tr><tr><th scope="row">60 students</th><td>Everyone: about 6 hours (3 hours each if two TAs share it). If that is too much, a subset drawn per assignment (the rule in section 1 of the common card), with everyone at least once a term</td></tr><tr><th scope="row">100 students</th><td>Everyone: about 10 hours (about 5 hours each with two TAs). Draw a quarter per assignment (about 2 hours 30 minutes), half from students not yet drawn and half from everyone (based on 6 assignments; with 5, raise the share of not-yet-drawn students later in the term; with 4 or fewer, draw more than a quarter per assignment so that everyone defends at least once), so that everyone defends at least once a term, or switch to Issue 4's in-class mini-performance</td></tr></table>
+      <p class="note"><b>What comes from sources and what is proposed</b> Defenses for everyone graded for completeness (except the last assignment) and “notes allowed, no agent” are CMU's rules (item 4). Reducing oral checks to a subset follows the “viva-lite” proposal in item 8 of <a href="https://dgist-ctl.github.io/trend/en/vol4/">Issue 4</a> (a short oral check appended only to selected tasks; a journal letter, not empirical data); drawing a random subset of students is this issue's proposal. The mini-performance (a short task done in class to show the skill) is Issue 4's proposal; Issue 6 judged it a closer fit than a 15-minute individual oral for sections over 100. The times in the table cover defenses only, not re-explanations, confirmation steps or scheduling. In courses with weekly reports, draw a few students each week by the rule in section 1 of the common card (half from students who have not yet explained, half from everyone), so that everyone defends at least once and about twice on average a term, and read B closely only for that week's students.</p>
+      <p class="note"><b>Fairness when sampling</b> A sampled student who cannot explain gets a chance to explain again or answer in writing. If the explanation and the record still do not match, do not change the score directly; pass the case to the instructor of record. This keeps a path to lost points from opening only for students who happen to be drawn; to put explanation skill into the grade, we suggest supervised written items that every student answers under the same conditions. When authorship itself is in doubt, likewise do not handle it through points: move to a confirmation step such as a meeting or written statement before anything affects the grade (instructor guideline 1.2.3); the instructor of record decides, and TAs organize the material. <b>The defense is a learning check, not an academic-misconduct procedure.</b> Announce random selection, questions and criteria in advance; judge content, not fluency; allow written answers, extra time or assistive technology (in the spirit of instructor guideline 4.2.1) for disability or language reasons. Read transcripts first for sampled students and unusual histories, but do not paste them into AI tools, including external AI services, to summarize (instructor guideline 5.1.1; this issue does not recommend it even where the exception conditions are met). A defense script you can hand to TAs as is is in the <a href="https://dgist-ctl.github.io/trend/en/vol7/cards/#card-common">common card</a>.</p>
+      <p class="src">
+      <span class="bdg i">[Institutional Report]</span>Source: DGIST Guidelines on the Ethical Use of AI in Teaching and Learning (Center for Teaching &amp; Learning; to take effect in Spring 2027) — not yet published (no link; whether an English version will be published is not confirmed — ask CTL for the clauses cited); 가 = instructor and 나 = learner guidelines; checked Nov. 30, 2026<br>
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches" target="_blank" rel="noopener">GitHub Docs, “About protected branches”</a> — checked with the role table (rules managed by admins) and plan requirements, accessed Nov. 30, 2026; sources for the Classroom closure, alternatives and free Team for teachers are in the course cards' notes<br>
+      <span class="bdg o">[Open Resource]</span>See also: <a href="https://github.com/janestreet/agent_skills/blob/7c6715c29548a3b39d4a9545c698ee4fd17a7213/socratic-tutor/SKILL.md" target="_blank" rel="noopener">Jane Street, agent_skills / socratic-tutor SKILL.md (commit 7c6715c, Nov. 3, 2026, MIT)</a> — source of rule 9, no efficacy data, accessed Nov. 27, 2026
+    </p>
+    </div>
+  </div>
+
+  <div class="sechead" id="sec4">④ DGIST Application · Beyond Coding Courses</div>
+
+  <div class="item">
+    <div class="no">5</div>
+    <h2>Beyond coding courses — lab and data, problem sets, essays and presentations, research code</h2>
+    <div class="hanmadi">“Specification, review and explanation instead of the product” is not only about coding courses. For each assignment, decide one thing the student writes first, one record of what was changed in the AI output, and one check done aloud.</div>
+    <p class="body">All of this issue's evidence comes from software courses. Below is our interpretation of how the same structure might carry over to other assignments. The cards' change log assumes a “Permitted” course — under “Prohibited” or “Limited use,” use changes to the student's own draft instead, and state in the policy wording whether AI may polish sentences.</p>
+    <p class="body">Writing courses already collect drafts, feedback and revisions. What is new is that AI can write those drafts and revision notes too; item 1's “the agent wrote even the specifications” becomes, for an essay, “AI wrote even the draft and the revision notes” (this issue's interpretation). Course-specific forms, short rubrics and time estimates are collected in the <a href="https://dgist-ctl.github.io/trend/en/vol7/cards/">course cards</a>.</p>
+    <table class="card"><tr><th scope="col" colspan="2">Lab · data</th></tr><tr><th scope="row">Written first</th><td>Hypothesis, expected results and decision criteria in the pre-lab report, before the experiment; for data analysis, an analysis plan first — what to compare and which test to use</td></tr><tr><th scope="row">Change log</th><td>What was changed between the raw data and the calculations or graphs (excluded data points, fitting range, units), and why</td></tr><tr><th scope="row">Defense (oral check)</th><td>① By your decision criteria, does this result support the hypothesis? ② How would you explain one value that differed from what you expected? ③ If you excluded or corrected a data point, why, and would the conclusion change if you put it back?</td></tr></table>
+    <table class="card"><tr><th scope="col" colspan="2">Problem set · calculation</th></tr><tr><th scope="row">Written first</th><td>A one-line solution approach (which principle or equation) written in class or on the first page of the problem set</td></tr><tr><th scope="row">Change log</th><td>Where the student departed from the first approach, and why (if unchanged, how the answer was checked)</td></tr><tr><th scope="row">Defense (oral check)</th><td>① Which principle did this solution use, and under what conditions does it apply? ② If one condition changed, which line would change? ③ How did you check that the answer is right?</td></tr></table>
+    <table class="card"><tr><th scope="col" colspan="2">Essay · presentation</th></tr><tr><th scope="row">Written first</th><td>A one-sentence thesis and an outline before using AI (written in class or submitted to the LMS)</td></tr><tr><th scope="row">Change log</th><td>Paragraphs before and after AI edits, and one suggestion not accepted, with the reason</td></tr><tr><th scope="row">Defense (oral check)</th><td>① Where does one piece of evidence for your thesis come from, and why do you trust it? ② Had you accepted an AI suggestion you rejected, how would the piece differ? ③ What is the strongest objection, and your answer? (can sit in the Q&amp;A after a presentation)</td></tr></table>
+    <table class="card"><tr><th scope="col" colspan="2">Research code</th></tr><tr><th scope="row">Written first</th><td>Functional requirements and how to check them (test conditions)</td></tr><tr><th scope="row">Change log</th><td>Author line on every commit, no history rewriting</td></tr><tr><th scope="row">Defense (oral check)</th><td>Explain one change at the lab meeting</td></tr></table>
+    <ul class="arrows">
+      <li><b>When was the “written first” part submitted?</b> Lab reports and data-analysis assignments have no commit history, so decide in advance how to check. If the pre-lab report is a separate assignment item due before the experiment starts, the submission time shows it; alternatively, a TA checks the hypothesis page of the lab notebook (signature or photo) as the experiment starts. If a TA also signs the raw-data sheet when the experiment ends, it becomes a reference record against generating or filling in raw data with AI. This issue did not check how the LMS handles late-submission blocking or timestamps, so try it in your course LMS first (this issue's proposal).</li>
+      <li><b>In the lab</b> What is at stake is not a grade but trust in the research record. Turning on commit author lines and branch protection in shared repositories, and noting with each paper figure the commit hash of the code that produced it, makes it easier to check later whether the same result can be reproduced (this issue's proposal). Research activities are outside the scope of the DGIST guidelines and follow the university's research-ethics regulations.</li>
+    </ul>
+    <div class="caveat"><b>Caveats</b> — None of the cells above has been tested for effect. Designs by course type that keep raw data, lab notebooks and failure analyses connect to item 5 of Issue 4.</div>
+  </div>
+
+  <div class="item minibox">
+    <div class="no">6</div>
+    <h2>Dividing roles with the AI tutor — the tutor asks, the assignment repository records</h2>
+    <p class="body">Dalgu, the CTL AI tutor, is a learning aid that does not write answers to assignments or exams but responds with guiding questions, one step at a time. It works from the course's lecture materials, marks general knowledge from outside those materials in its slide explanations, and does not decide course content or grade.</p>
+    <p class="body"><b>The tutor is where students ask when they are stuck; the assignment repository is where they record what they directed and checked.</b> Not requiring students to submit their tutor conversations as assignment transcripts protects both roles (this issue's proposal). As Issue 6 noted, using records collected for another purpose in assessment requires notice and consent before collection.</p>
+    <p class="body">If you would like to try Dalgu in your course, please write to the Center for Teaching &amp; Learning (ctl@dgist.ac.kr).</p>
+    <p class="src">
+      Statements about Dalgu follow the CTL AI tutor's operating standards (checked Nov. 27, 2026).
+    </p>
+  </div>
+
+  <div class="sechead" id="sec5">⑤ Contrasting Evidence · Where the Prescription Can Fail</div>
+
+  <div class="item">
+    <div class="no">7</div>
+    <h2>What if the record is hidden? — one team that rewrote its history, and instruction files with no guarantee of being followed</h2>
+    <div class="hanmadi">Transcript submission and instruction files are oversight tools, not guarantees. Records can be fabricated, and agents may not follow instructions. Checks should rest on logs outside the repository and on the student's explanation.</div>
+    <p class="body">In the study in item 1, 1 of the 18 teams fabricated its process record<sup class="fn"><a href="#fn6">[6]</a></sup>. The student asked the agent for specifications “created from the first day of commit in the repository; it cannot be from today”. That afternoon, GitHub's activity log shows a backup branch, two force pushes and the deletion of the branch. The original history, which GitHub still serves, contained no specification at all; the delivered history included specifications dated before the repository even existed.</p>
+    <p class="body">The authors draw this lesson: “the record itself can be forged: the same agent that writes code can write backdated specifications and rewrite history, so rules that live only in the repository need <b>a source of truth outside it</b>, such as the activity log of the hosting platform or continuous integration.”</p>
+    <p class="body">Instruction files have limits as well. The VS Code documentation says instructions do not guarantee compliance (“They don't guarantee compliance”) and do not apply to inline suggestions as you type. What other tools do cannot be inferred from this document.</p>
+    <div class="caveat"><b>Caveats</b> — The fabrication involved 1 of 18 teams<sup class="fn"><a href="#fn6">[6]</a></sup>. The authors audited all 18 repositories, and history rewriting was reported only for this team<sup class="fn"><a href="#fn6">[6]</a></sup>. With undetected manipulation unknown, the case says nothing about how often fabrication occurs; it shows where a design that grades by records alone can break down.</div>
+    <p class="src">
+      <span class="bdg p">[Preprint]</span>Source: <a href="https://arxiv.org/abs/2611.21501" target="_blank" rel="noopener">Pinto et al., arXiv:2611.21501v1</a> — as in item 1<br>
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://code.visualstudio.com/docs/agent-customization/custom-instructions" target="_blank" rel="noopener">Visual Studio Code documentation, “Custom instructions”</a> — accessed Nov. 27, 2026
+    </p>
+  </div>
+
+  <div class="item">
+    <div class="no">8</div>
+    <h2>Design instead of detectors — the tendency in 55 policy and guidance documents collected at one point in time</h2>
+    <div class="hanmadi">An exploratory review finds that of 23 policy and guidance documents stating a position on detection, 16 avoid or ban detectors<sup class="fn"><a href="#fn7">[7]</a></sup>. It points the same way as Issue 4, “From Detecting AI to Designing for Evidence of Learning,” and Korea's national guidelines likewise do not accept detection results as conclusive evidence.</div>
+    <p class="body">The preprint, by an author at the University of Chester in the UK, collected 55 policy and guidance documents from universities and other bodies (36 of them university documents)<sup class="fn"><a href="#fn7">[7]</a></sup>. Of the 23 documents that state a position on detection, 16 avoid or ban detectors and 1 requires their use<sup class="fn"><a href="#fn7">[7]</a></sup>. Separately, 31 of the 55 define categories or tiers of AI use in some form<sup class="fn"><a href="#fn8">[8]</a></sup>.</p>
+    <p class="body">The documents, however, are a single-point-in-time sample chosen for variation, and the coding was proposed by an AI extraction model and finalized by a single author, with no second coder yet (no inter-rater reliability check)<sup class="fn"><a href="#fn7">[7]</a></sup>.</p>
+    <p class="body">Korea's national guidelines point the same way. The Korean Council for University Education's (KCUE) Guidelines on the Ethical Use of AI in Universities (Aug. 21, 2026; circulated to universities by the Ministry of Education) allow detection tools as a supplementary check, but state that their results serve only as reference and “shall not be accepted as conclusive evidence in disciplinary action for academic misconduct” (5.2; our translation)<sup class="fn"><a href="#fn9">[9]</a></sup>. The DGIST guidelines do not use detection results alone to judge misconduct, and because student submissions may be personal information, they are not uploaded to external detection tools unless the two conditions in Practice Box 1 ② are met (Appendix 1, 5.1–5.2).</p>
+    <div class="caveat"><b>Caveats</b> — This is an exploratory review that has not been peer-reviewed; it shows what documents say, not how the universities actually operate. Because the documents come from one point in time, the data cannot show change over time either.</div>
+    <p class="src">
+      <span class="bdg p">[Preprint]</span>Source: <a href="https://arxiv.org/abs/2611.01330" target="_blank" rel="noopener">Ansari, From Policing Provenance to Designing for Evidence, arXiv:2611.01330v1 [cs.CY] (Oct. 31, 2026)</a> — exploratory review, accessed Nov. 27, 2026<br>
+      <span class="bdg i">[Institutional Report]</span>Source: Korean Council for University Education (KCUE), Guidelines on the Ethical Use of AI in Universities (Aug. 21, 2026), 5.1–5.2 — checked against the original attached to the Ministry of Education's distribution letter (No. 1386, Aug. 21, 2026), not legally binding; title is our translation
+    </p>
+  </div>
+
+  <div class="sechead" id="sec6">⑥ Editor's Lens · Measurement, Feasibility, Alignment and Limits in Process Assessment</div>
+  <div class="lensbox">
+    <h3>Measurement reactivity and Goodhart's law</h3>
+    <p>When transcripts enter assessment, what is measured reacts to the measuring (measurement reactivity: the very fact of being measured changes behavior). <a href="#concept-refs">Strathern (1997)</a> generalized Goodhart's law (<a href="#concept-refs">Goodhart, 1975</a>) as “When a measure becomes a target, it ceases to be a good measure.” The record becomes staged for show. CMU ranks fabrication with copying code yet does not grade transcript content; this reads as one answer to this dilemma — the reasoning that if no grade depends on the record, there is less incentive to manipulate it (not a tested claim). Issue 6 proposed that question records are more honest when they are not assessed, and recorded a counter-example alongside it: in the ungraded arrangement, low-effort behavior was actually more common. The cases in Issue 7 did not test that hypothesis. That is why this issue recommends basing assessment on explanation (the defense) rather than on records — carrying over to the records of coding assignments Issue 6's conclusion that judgments should rest on students' answers.</p>
+  </div>
+
+  <div class="lensbox">
+    <h3>Feasibility by stakeholder</h3>
+    <p><b>Students</b> A course that permits agents can shift tool costs onto students (Practice Box 1 ①)<sup class="fn"><a href="#fn10">[10]</a></sup>. Transcripts also contain personal material, which raises privacy concerns; at CMU, personal content may be redacted, but “Redacting engineering content makes it a missing transcript.” <b>Instructors</b> cannot read every transcript given the workload; spot-checking a sample plus a short defense is a feasible combination. <b>Teaching assistants</b> who run defenses need the questions and criteria agreed in advance for grading consistency (Practice Box 2 and 4), and a student who falls short is offered another try.</p>
+  </div>
+
+  <div class="lensbox">
+    <h3>Constructive alignment rather than an allow-or-ban dichotomy</h3>
+    <p>The two ends in item 3 look like a contest between allowing and banning, yet both answer the same question: where do we observe the judgments the student made? CMU looks for them in the records and the defense; CS336 looks for them in the student's own work by keeping the agent from writing solutions. This is a problem of constructive alignment (<a href="#concept-refs">Biggs, 1996</a>): learning goals, assessment tasks and permitted AI use should target the same ability. If a course aims at the ability to write code oneself, CS336's end is aligned; if it aims at the ability to direct and verify an agent, CMU's end is aligned. In courses that build foundational knowledge and skills, where AI could replace or hinder a core learning goal, the guidelines note that “Prohibited” can be chosen; the instructor then explains the reason to students (instructor guideline 1.1.1).</p>
+  </div>
+
+  <div class="lensbox">
+    <h3>Remaining uncertainty: limits of research design</h3>
+    <p>① Sample and external validity: the key figures come from 18 teams (36 submitting students, 33 survey respondents)<sup class="fn"><a href="#fn3">[3]</a></sup> in the first assignment of one course at one university, reported in a preprint (v1). The 69% for specifications is a lower bound<sup class="fn"><a href="#fn2">[2]</a></sup>, and the shares of ideas and code and the ability to explain are self-reported and open to bias<sup class="fn"><a href="#fn4">[4]</a></sup><sup class="fn"><a href="#fn5">[5]</a></sup>. ② Evidence of effect: neither the recommendation to assess what students specify, review and explain nor the CMU and CS336 rules has been measured for learning effects. That does not mean they have no effect; it means the effect has not yet been measured. ③ Reliability of classification: the policy tendency is a classification of 55 purposively sampled documents<sup class="fn"><a href="#fn7">[7]</a></sup> finalized by a single author (no inter-rater reliability check). ④ Scope of evidence: the practice box, item 5's cards and the course cards are this issue's proposals and interpretations, and none has been tested. This survey centered on policy and instruction files published in course repositories and on research in software courses, so cases applying this approach in lab, essay or problem-set courses and the recommendations of writing educators were not covered as evidence. ⑤ Stability of sources: the DGIST guidelines are not yet published, and the CMU course page is still changing during the semester (item 4).</p>
+    <p class="src">
+      <span class="bdg o">[Open Resource]</span>Source: <a href="https://github.com/CMU-17-214/f2026/blob/974cb0bb20396bbf1205204c283454d32157d6c9/policies.md" target="_blank" rel="noopener">CMU <span class="nw">17-214/514</span> detailed policies (policies.md)</a> — as in item 3
+    </p>
+  </div>
+
+  <p class="src" style="margin-top:20px;">※ The Editor's Lens is DGIST CTL's editorial interpretation of verified sources and published course materials, and may differ from the views of the original authors.</p>
+  <div class="sechead" id="notes">Basis notes · References</div>
+  <div class="endnotes">
+    <p class="basis" id="fn1"><b>Basis [1]</b> quotation from the Em blog (the supervisor's words as reported), one person's account / posted Nov. 19, 2026 / accessed <span class="nw">2026-11-27</span> / not included: no course, university or country given</p>
+    <p class="basis" id="fn2"><b>Basis [2]</b> of 277 specifications from 18 teams, 191 (68.95%) were added by commits attributed to an agent. The 83 (30%) with undeclared origin are in the denominator but not counted as the agent's, so the figure is a lower bound / IV-B RQ2.1, Table I “By agent”, V-C / accessed <span class="nw">2026-11-27</span> / not included: specifications written by an agent without a marker / arXiv v1</p>
+    <p class="basis" id="fn3"><b>Basis [3]</b> 36 students submitted (18 teams of two); 33 survey respondents (92% of 36, all 18 teams represented). Assignment requirements: public app, at least 100,000 lines, specification-driven development; one week (Sep. 29–Oct. 6) / III / accessed <span class="nw">2026-11-27</span> / not included: enrolled students who did not submit / arXiv v1</p>
+    <p class="basis" id="fn4"><b>Basis [4]</b> self-reported medians of the 33 respondents, ideas 50% (quartiles 30–80%), code 20% (5–30%) / IV-C / accessed <span class="nw">2026-11-27</span> / not included: actual contribution was not measured / arXiv v1</p>
+    <p class="basis" id="fn5"><b>Basis [5]</b> of the 33 respondents, 58% disagreed that they could explain any part of the code to a colleague and 55% disagreed that they could modify the code without the agent (Likert self-report; original “58% disagree”) / IV-C “Responsibility without knowledge” / accessed <span class="nw">2026-11-27</span> / not included: item wording appears only in Figure 1 (an image) and could not be checked as text / arXiv v1</p>
+    <p class="basis" id="fn6"><b>Basis [6]</b> 1 of 18 teams (UmbraTrail) rewrote its history and added backdated specifications; all 18 repositories were audited / IV-E RQ5, Table I note, V-A / accessed <span class="nw">2026-11-27</span> / not included: manipulation that went undetected / arXiv v1</p>
+    <p class="basis" id="fn7"><b>Basis [7]</b> 55 policy and guidance documents (university guidance pages 28 + formal university policies 8 = 36 university documents; 26 from the UK); of the 23 that state a position on detection, 16 avoid or ban detectors and 1 requires them / §2, §5 RQ2, Figure 2, §2.9 / accessed <span class="nw">2026-11-27</span> / not included: not a population estimate (purposive sample), no second coding / arXiv v1</p>
+    <p class="basis" id="fn8"><b>Basis [8]</b> 31 of the 55 policy and guidance documents define categories or tiers of use (granularity varies) / §5 / accessed <span class="nw">2026-11-27</span> / not included: quality of the categories / arXiv v1</p>
+    <p class="basis" id="fn9"><b>Basis [9]</b> “03. Guidelines” 5.1 (supplementary check) and 5.2 (limits of AI detection tools), p. 27 of the text (p. 31 of the PDF); publisher KCUE (p. 36 of the PDF) / PDF attached to the Ministry of Education's distribution letter (No. 1386) / checked <span class="nw">2026-11-27</span> and <span class="nw">11-30</span> / not included: not legally binding</p>
+    <p class="basis" id="fn10"><b>Basis [10]</b> recommended subscription budget in CMU <span class="nw">17-214</span> policies.md “Cost”: “roughly $100 per month”; contact the instructor in week 1 if this is a burden / commit 974cb0b (<span class="nw">2026-10-05</span>) / accessed <span class="nw">2026-11-27</span> / not included: actual student spending</p>
+    <p class="basis" id="concept-refs"><b>Concept references (cited in text by author and year in section ⑥) — not read in full; bibliographic details and the quotation's source checked against secondary sources</b></p>
+    <p class="basis">Goodhart, C. A. E. (1975). Problems of monetary management: The U.K. experience. Papers in Monetary Economics, Vol. I. Reserve Bank of Australia. (Original context: monetary policy targets) — not read in full; checked against secondary sources</p>
+    <p class="basis">Strathern, M. (1997). ‘Improving ratings’: audit in the British University system. European Review, 5(3), 305–321. (The quoted wording is commonly cited to p. 308) — not read in full; checked against secondary sources</p>
+    <p class="basis">Biggs, J. (1996). Enhancing teaching through constructive alignment. Higher Education, 32(3), 347–364. — not read in full; checked against secondary sources</p>
+  </div>
+  <p class="contact"><b>Contact:</b> <a href="mailto:ctl@dgist.ac.kr">Center for Teaching &amp; Learning <span class="nw">+82-53-785-5172</span> · ctl@dgist.ac.kr</a></p>
+  <div class="policy policy-bottom">
+    <b>Editorial policy</b> Applicable to higher-education practice · only sources with a verifiable original are included · every source is checked against the original before publication (bibliographic details, document type, data-collection period, arXiv version) · every figure in the text carries a basis footnote (denominator, location in the original, date accessed) · source types are labeled: <span class="bdg r">[Research]</span> <span class="bdg p">[Preprint]</span> <span class="bdg i">[Institutional Report]</span> <span class="bdg o">[Open Resource]</span> ([Preprint] = a manuscript not yet peer-reviewed · [Institutional Report] = a document issued by an institution or consortium, not peer-reviewed · [Open Resource] = a course policy, instruction file or post published by a university, company or individual, not an efficacy study) · evidence strength runs [Research] &gt; [Preprint] &gt; [Institutional Report] &gt; [Open Resource], in that order · personal blogs and opinion pieces are used only as scenes, not as evidence · “this issue's proposal” marks a proposal DGIST CTL reconstructed from published material; its effect has not been tested · times in calculation examples come from the stated assumptions, not from measurement · correlations are not described as causal · “we did not find” means “we did not find one in this survey.”</div>
+
+</div>
+</div>
+
+<div class="footer">
+  <b>DGIST CTL AI in Teaching Trend Report · Vol. 1, No. 7 (Dec. 2026)</b><br>
+  Inquiries: Center for Teaching &amp; Learning (<a href="mailto:ctl@dgist.ac.kr">ctl@dgist.ac.kr</a>) | Topic: Even the Specifications Were Written by the Agent — What to Grade Instead of the Product<br>
+  References: arXiv (cs.SE, cs.CY) · CMU <span class="nw">17-214/514</span> · Stanford CS336 · Jane Street agent_skills · VS Code and GitHub documentation · KCUE (Korea) · DGIST Guidelines on the Ethical Use of AI in Teaching and Learning (Spring 2027) · personal blog (Em)<br><br>
+  This report reflects the independent judgment of DGIST CTL and receives no external sponsorship.<br>
+  Its contents represent the views of the original authors and may differ from the official position of DGIST CTL. Please cite the original sources when quoting.<br><br>
+  <a href="../">← All issues</a>
+</div>
+
+
+<script>
+(function () {
+  var ISSUES = [
+    [1, 'Vol. 1, No. 1 (Apr. 2026)', 'What Global Universities Are Doing Right Now'],
+    [2, 'Vol. 1, No. 2 (May 2026)', 'Automating Course Materials with AI Pipelines'],
+    [3, 'Vol. 1, No. 3 (Jun. 2026)', "How an AI Tutor Was Designed: Dissecting Harvard's PS2 Pal"],
+    [4, 'Vol. 1, No. 4 (Jul. 2026)', 'Assessment Reform in the AI Era: From Detecting AI to Designing for Evidence of Learning'],
+    [5, 'Vol. 1, No. 5 (Sep. 2026)', 'A Semester With the AI Tutor On — What Remains as Learning'],
+    [6, 'Vol. 1, No. 6 (Oct. 2026)', 'Assessing the Power to Ask — For Growth, Not Selection'],
+    [7, 'Vol. 1, No. 7 (Dec. 2026)', 'Even the Specifications Were Written by the Agent — What to Grade Instead of the Product']
+  ];
+  var vol = parseInt(document.body.getAttribute('data-vol'), 10);
+  var cur = ISSUES.filter(function (i) { return i[0] === vol; })[0];
+  var article = document.querySelector('.article');
+  if (!article || !cur) return;
+
+  var toc = document.querySelector('.toc');
+  var nav = document.getElementById('railnav');
+  var links = [];
+  if (toc && nav) {
+    toc.querySelectorAll('a').forEach(function (a) {
+      var b = document.createElement('a');
+      b.href = a.getAttribute('href'); b.textContent = a.textContent;
+      nav.appendChild(b); links.push(b);
+    });
+    var targets = links.map(function (l) { return document.querySelector(l.getAttribute('href')); }).filter(Boolean);
+    function setActive() {
+      var y = window.scrollY + 120, idx = 0;
+      targets.forEach(function (t, i) { if (t.offsetTop <= y) idx = i; });
+      links.forEach(function (l, i) { l.classList.toggle('on', i === idx); });
+    }
+    window.addEventListener('scroll', setActive, { passive: true }); setActive();
+  }
+
+  var h1 = document.querySelector('.hero h1');
+  var title = h1 ? h1.textContent.replace(/\s+/g, ' ').trim() : document.title;
+  var year = (cur[1].match(/(\d{4})/) || [,''])[1];
+  var no = cur[1].match(/No\. (\d)/)[1];
+  var cite = 'DGIST Center for Teaching & Learning. (' + year + '). ' + title + '. AI in Teaching Trend Report, 1(' + no + '). ' + location.origin + location.pathname;
+  var ct = document.getElementById('citetext'); if (ct) ct.textContent = cite;
+  var cb = document.getElementById('copycite');
+  if (cb) cb.addEventListener('click', function () {
+    var done = function () { cb.textContent = 'Copied'; setTimeout(function () { cb.textContent = 'Copy citation'; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(cite).then(done);
+    else { var ta = document.createElement('textarea'); ta.value = cite; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+  });
+
+  var end = document.createElement('div'); end.className = 'endmatter';
+  var seen = {}, refs = [];
+  article.querySelectorAll('.src a[href], .lensbox a[href], p.body a[href], ul.arrows a[href]').forEach(function (a) {
+    var h = a.getAttribute('href'); if (!/^https?:/.test(h) || seen[h]) return;
+    seen[h] = 1; refs.push([a.textContent.replace(/\s+/g, ' ').trim(), h]);
+  });
+  if (refs.length) {
+    var hd = document.createElement('div'); hd.className = 'sechead'; hd.id = 'refs'; hd.textContent = 'References (' + refs.length + ')';
+    var ol = document.createElement('ol'); ol.className = 'refs';
+    refs.forEach(function (r) {
+      var li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small');
+      a.href = r[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r[0];
+      var host = r[1].replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '');
+      s.textContent = host;
+      li.appendChild(a); li.appendChild(s); ol.appendChild(li);
+    });
+    end.appendChild(hd); end.appendChild(ol);
+  }
+  var hd2 = document.createElement('div'); hd2.className = 'sechead'; hd2.textContent = 'Other issues';
+  var grid = document.createElement('div'); grid.className = 'issues';
+  ISSUES.filter(function (i) { return i[0] !== vol; }).reverse().forEach(function (i) {
+    var a = document.createElement('a'); a.href = '../vol' + i[0] + '/';
+    a.innerHTML = '<div class="v">' + i[1] + '</div><div class="t"></div>';
+    a.querySelector('.t').textContent = i[2]; grid.appendChild(a);
+  });
+  end.appendChild(hd2); end.appendChild(grid);
+  article.appendChild(end);
+  if (nav && refs.length) { var b = document.createElement('a'); b.href = '#refs'; b.textContent = 'References'; nav.appendChild(b); }
+})();
+</script>
+</body>
+</html>

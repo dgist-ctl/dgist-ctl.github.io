@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operating Cards by Course Type — Even the Specifications Were Written by the Agent — What to Grade Instead of the Product (Vol. 1, No. 7)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&display=swap">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --bg: #ffffff; --page: #fafbfc; --ink: #1a1a2e; --sub: #4a5568; --muted: #718096;
+    --accent: #002D72; --accent2: #1a4a9b; --accent-soft: #D8E4F4; --line: #dfe5ee;
+    --warn: #7d4e00; --warn-bg: #fff3cd;
+    --good: #2d6a4f; --good-bg: #d8f3dc;
+    --serif: "Noto Serif KR", "Batang", "Nanum Myeongjo", serif;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    background: var(--page); color: var(--ink); word-break: normal;
+    line-height: 1.85;
+  }
+
+  /* 상단 마스트헤드 */
+  .masthead {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,0.96); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  .masthead .inner {
+    max-width: 900px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .masthead .brand { font-size: 12.5px; font-weight: 800; color: var(--accent); letter-spacing: 1px; }
+  .masthead .brand small { font-weight: 600; color: var(--muted); letter-spacing: 0; margin-left: 8px; }
+
+  /* 저널 기사 헤더 */
+  .jband { background: var(--accent); height: 6px; }
+  .hero { background: var(--bg); border-bottom: 1px solid var(--line); }
+  .hero .inner { max-width: 760px; margin: 0 auto; padding: 48px 20px 36px; }
+  .hero .arttype {
+    display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 2px;
+    color: var(--accent2); border: 1px solid var(--accent2); border-radius: 3px;
+    padding: 3px 10px; margin-bottom: 18px; text-transform: uppercase;
+  }
+  .hero h1 {
+    font-family: var(--serif); font-size: clamp(26px, 4.6vw, 42px); font-weight: 900;
+    line-height: 1.42; margin-bottom: 16px; color: var(--ink);
+  }
+  .hero .lede { font-size: clamp(14px, 1.8vw, 17px); line-height: 1.8; color: var(--sub); max-width: 640px; }
+  .hero .meta {
+    margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+    font-size: 12.5px; color: var(--muted); line-height: 1.9;
+  }
+  .hero .meta b { color: var(--accent); }
+
+  /* 본문 컨테이너 */
+  .paper { background: var(--bg); }
+  .article { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  /* 인페이지 내비 */
+  .toc {
+    display: flex; flex-wrap: wrap; gap: 8px; margin: 26px 0 10px;
+  }
+  .toc a {
+    font-size: 12.5px; font-weight: 700; color: var(--accent2);
+    background: var(--accent-soft); border-radius: 999px; padding: 6px 13px; text-decoration: none;
+  }
+
+  .policy {
+    background: #fafafa; border: 1px solid var(--line); border-radius: 10px;
+    padding: 14px 18px; font-size: 12.5px; color: var(--sub); line-height: 1.9; margin: 28px 0;
+  }
+  .policy b { color: var(--accent); }
+
+  /* 섹션 구분자 */
+  .sechead {
+    font-family: var(--serif);
+    margin: 64px 0 8px; padding-bottom: 10px; border-bottom: 2px solid var(--accent);
+    font-size: 15px; font-weight: 700; color: var(--accent);
+    letter-spacing: 1px;
+  }
+
+  /* 30초 요약 */
+  .summary { counter-reset: sm; margin: 20px 0 8px; }
+  .summary .itm {
+    display: flex; gap: 14px; padding: 14px 0; border-bottom: 1px solid #eef1f6;
+    font-size: 15px; line-height: 1.8;
+  }
+  .summary .itm::before {
+    counter-increment: sm; content: counter(sm);
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 13px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center; margin-top: 4px;
+  }
+  .summary b { color: var(--accent); }
+
+  /* 아이템 기사 */
+  .item { margin: 44px 0 0; }
+  .item .no {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+    margin-bottom: 12px;
+  }
+  .item h2 { font-family: var(--serif); font-size: clamp(19px, 2.8vw, 25px); font-weight: 700; line-height: 1.5; margin-bottom: 14px; }
+  .hanmadi {
+    border-left: 4px solid var(--accent); background: #f6f9fe;
+    padding: 13px 18px; border-radius: 0 10px 10px 0;
+    font-size: 15px; font-weight: 700; color: var(--accent); line-height: 1.7; margin-bottom: 18px;
+  }
+  .hanmadi::before { content: "In one line"; display: block; font-size: 10.5px; letter-spacing: 2px; opacity: 0.65; margin-bottom: 4px; text-transform: uppercase; }
+  .item p.body { font-size: 15.5px; margin-bottom: 16px; }
+  .item p.body b, ul.arrows b { color: var(--accent); }
+
+  ul.arrows { list-style: none; margin: 0 0 16px; }
+  ul.arrows li {
+    font-size: 14.5px; line-height: 1.8; padding: 10px 0 10px 26px;
+    position: relative; border-bottom: 1px solid #f0f3f8;
+  }
+  ul.arrows li:last-child { border-bottom: none; }
+  ul.arrows li::before { content: "►"; position: absolute; left: 2px; top: 12px; color: var(--accent2); font-size: 10px; }
+
+  .caveat {
+    background: #fbfaf3; border: 1px solid #e8e4c9; border-radius: 10px;
+    padding: 12px 17px; font-size: 13.5px; color: var(--warn); line-height: 1.75; margin-bottom: 14px;
+  }
+  .caveat b { font-weight: 800; }
+
+  .src a, .lensbox a, p.body a, ul.arrows a { color: var(--accent2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .src a:hover, .lensbox a:hover { text-decoration-style: solid; }
+  .src { font-size: 12px; color: var(--muted); line-height: 1.75; padding-top: 4px; }
+  .bdg {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-size: 10px; font-weight: 700; margin-right: 4px; vertical-align: 1px;
+  }
+  .bdg.r { background: var(--good-bg); color: var(--good); }
+  .bdg.p { background: #fff3cd; color: var(--warn); }
+  .bdg.x { background: #fde8e8; color: #b03030; }
+  .bdg.o { background: #f1f5f9; color: #4a5568; }
+
+  table.box { border-collapse: collapse; width: 100%; margin: 18px 0 14px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  table.box th { background: var(--accent); color: #fff; font-size: 13.5px; padding: 11px 15px; text-align: center; }
+  table.box td { border-top: 1px solid var(--line); font-size: 13.5px; padding: 11px 15px; line-height: 1.75; vertical-align: middle;  text-align: center; }
+  table.box td:first-child { font-weight: 800; color: var(--accent); white-space: nowrap; }
+  table.box td small { color: var(--sub); display: block; margin-top: 6px; }
+  .tablewrap { overflow-x: auto; }
+
+  .lensbox {
+    background: #f8fafd; border: 1px solid var(--line); border-left: 5px solid var(--accent);
+    border-radius: 12px; padding: 22px 26px; margin: 20px 0;
+  }
+  .lensbox h3 { font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--accent); margin-bottom: 10px; }
+  .lensbox p { font-size: 14.5px; line-height: 1.9; margin-bottom: 12px; }
+  .lensbox p:last-child { margin-bottom: 0; }
+  .lensbox b { color: var(--accent); }
+
+  .footer {
+    background: var(--accent); color: rgba(255,255,255,0.85);
+    padding: 40px 20px 48px; text-align: center; font-size: 12.5px; line-height: 2;
+  }
+  .footer b { color: #fff; }
+  .footer a { color: #cfe0f7; }
+
+  .totop {
+    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    width: 42px; height: 42px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none; box-shadow: 0 4px 14px rgba(0,45,114,0.3);
+  }
+
+  @media (max-width: 640px) {
+    .hero .inner { padding: 52px 18px 44px; }
+    .article { padding: 32px 16px 64px; }
+  }
+</style>
+
+<style id="design-upgrade">
+  /* ===== 디자인 업그레이드 (2026-08-28) — 6개 글로벌 대학 발행물 비교 근거 ===== */
+  :root { --rail: 250px; --col: 720px; --gap: 56px; --ink2: #2b3446; --fog: #f5f7fa; --rule: #d9dee7; }
+  body { line-height: 1.78; }
+
+  /* 마스트헤드: 얇게(THE 56px·Columbia 66px 수준), 아카이브 경로 */
+  .masthead .inner { padding: 9px 20px; max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px); }
+  .masthead .brand { font-size: 12px; letter-spacing: 1.5px; }
+  .masthead .brand small { display: none; }
+  .masthead .crumb { font-size: 12px; color: var(--muted); }
+  .masthead .crumb a { color: var(--accent2); text-decoration: none; font-weight: 700; }
+  .masthead .crumb a:hover { text-decoration: underline; }
+  .masthead .crumb span::before { content: "›"; margin: 0 7px; color: var(--rule); }
+
+  /* 기사 헤더 */
+  .hero .inner { max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px); padding: 44px 20px 30px; }
+  .hero h1 { max-width: 820px; letter-spacing: -0.2px; }
+  .hero .lede { max-width: 680px; font-size: 16px; }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; }
+  .hero .meta b { font-weight: 700; }
+
+  /* 2단 그리드: 본문 + 우측 레일 */
+  .paper .article {
+    display: grid; grid-template-columns: minmax(0, var(--col)) var(--rail);
+    column-gap: var(--gap); max-width: calc(var(--col) + var(--rail) + var(--gap) + 40px);
+    padding: 36px 20px 72px;
+  }
+  .paper .article > * { grid-column: 1; min-width: 0; }
+  .paper .article > .rail { grid-column: 2; grid-row: 1 / span 600; align-self: start; position: sticky; top: 58px; }
+  .paper .article > .toc { display: none; }
+
+  .rail { font-size: 12.5px; color: var(--sub); }
+  .rail .rlabel { font-size: 10.5px; letter-spacing: 2px; font-weight: 800; color: var(--accent); margin-bottom: 10px; }
+  .rail nav a {
+    display: block; padding: 6px 0 6px 12px; border-left: 2px solid var(--rule);
+    color: var(--sub); text-decoration: none; line-height: 1.45;
+  }
+  .rail nav a:hover { color: var(--accent); }
+  .rail nav a.on { border-left-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .rail .rbox { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--rule); }
+  .rail .legend .bdg { margin-right: 6px; }
+  .rail .legend div { margin: 5px 0; line-height: 1.5; }
+  .rail .cite { font-size: 12px; line-height: 1.6; color: var(--ink2); word-break: normal; }
+  .rail button.copy {
+    margin-top: 8px; font: inherit; font-size: 12px; font-weight: 700; color: var(--accent);
+    background: var(--fog); border: 1px solid var(--rule); border-radius: 6px; padding: 6px 12px; cursor: pointer;
+  }
+  .rail button.copy:hover { background: var(--accent-soft); }
+  .rail button.copy:focus-visible, .rail nav a:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+  /* 본문 타이포 */
+  .item p.body { font-size: 16px; line-height: 1.8; }
+  ul.arrows li { font-size: 15px; line-height: 1.78; }
+  .lensbox p { font-size: 15px; line-height: 1.82; }
+  .summary .itm { font-size: 15.5px; line-height: 1.75; }
+  .hanmadi { font-size: 15.5px; }
+
+  /* 시그니처: 여백에 걸린 명조 장부 숫자 */
+  .item { position: relative; }
+  .item .no {
+    position: absolute; left: -76px; top: -6px; width: 60px; height: auto;
+    background: none; color: var(--accent); font-family: var(--serif);
+    font-size: 44px; font-weight: 900; line-height: 1; text-align: right; letter-spacing: -1px;
+  }
+  .sechead { font-size: 14px; letter-spacing: 1.5px; }
+
+  /* 말미(참고문헌·다른 호·구독) */
+  .endmatter { margin-top: 64px; }
+  .endmatter .sechead { margin-top: 44px; }
+  ol.refs { padding-left: 0; list-style: none; counter-reset: ref; }
+  ol.refs li {
+    position: relative; padding: 9px 0 9px 36px; border-bottom: 1px solid #f0f3f8;
+    font-size: 13.5px; line-height: 1.65; color: var(--ink2);
+  }
+  ol.refs li::before {
+    counter-increment: ref; content: counter(ref);
+    position: absolute; left: 0; top: 10px; font-family: var(--serif); font-weight: 700; color: var(--accent);
+  }
+  ol.refs li a { color: var(--accent2); text-decoration: underline dotted; text-underline-offset: 3px; }
+  ol.refs li small { color: var(--muted); margin-left: 6px; }
+  .issues { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .issues a {
+    display: block; padding: 14px 16px; border: 1px solid var(--rule); border-radius: 10px;
+    text-decoration: none; color: var(--ink); background: #fff;
+  }
+  .issues a:hover { border-color: var(--accent2); }
+  .issues .v { font-size: 11px; color: var(--accent2); font-weight: 700; letter-spacing: 0.5px; }
+  .issues .t { font-family: var(--serif); font-size: 14.5px; font-weight: 700; line-height: 1.5; margin-top: 3px; }
+  .subscribe {
+    margin-top: 20px; padding: 18px 22px; background: var(--fog); border: 1px solid var(--rule); border-radius: 10px;
+    font-size: 14px; line-height: 1.7; color: var(--ink2);
+  }
+  .subscribe b { color: var(--accent); }
+  .subscribe a { color: var(--accent2); font-weight: 700; }
+  .totop { display: none; }
+
+  /* 좁은 화면: 레일 접고 칩 내비 sticky */
+  @media (max-width: 1079px) {
+    .paper .article { display: block; max-width: 780px; }
+    .paper .article > .rail { display: none; }
+    .paper .article > .toc { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; position: sticky; top: 44px; z-index: 40; background: rgba(255,255,255,0.97); padding: 8px 0; margin: 0 0 8px; border-bottom: 1px solid var(--rule); }
+    .paper .article > .toc::-webkit-scrollbar { display: none; }
+    .paper .article > .toc a { white-space: nowrap; flex: 0 0 auto; }
+    .item .no { position: static; font-size: 30px; text-align: left; width: auto; margin-bottom: 8px; display: block; }
+  }
+  @media (max-width: 640px) {
+    .issues { grid-template-columns: 1fr; }
+    .hero .meta { gap: 4px 14px; }
+    .masthead .brand { white-space: nowrap; font-size: 11px; letter-spacing: 1px; }
+    .masthead .crumb span { display: none; }
+  }
+
+  /* 인쇄: 내비·레일·CTA 숨기고 링크 URL 노출 */
+  @media print {
+    .masthead, .rail, .toc, .subscribe, .issues, .totop { display: none !important; }
+    body { background: #fff; color: #000; line-height: 1.6; }
+    .paper .article { display: block; max-width: none; padding: 0; }
+    .jband { display: none; }
+    .hero { border: 0; }
+    .footer { background: none; color: #333; padding: 12px 0; }
+    .src a::after, ol.refs a::after { content: " (" attr(href) ")"; font-size: 11px; color: #555; }
+    .item, .lensbox, .caveat, table.box { break-inside: avoid; }
+    a { color: inherit; text-decoration: none; }
+  }
+</style>
+
+<style id="vol6-extra">
+  /* 6호 추가: 배지 2종([기관보고서]·[언론]) · 출발점 박스 · 실전 박스 표 왼쪽 정렬·모바일 쌓기 */
+  .rail .cite { overflow-wrap: anywhere; }  /* 인용문 속 긴 URL이 레일 밖으로 넘쳐 가로 스크롤을 만들던 문제 */
+  .bdg.i { background: #dbeafe; color: #1a4a9b; }
+  .bdg.n { background: #f1f5f9; color: #4a5568; }
+  .trigger {
+    background: #fffbf0; border: 1px solid #eadfc2; border-left: 5px solid #b8860b;
+    border-radius: 12px; padding: 20px 24px; margin: 30px 0 8px;
+  }
+  .trigger h3 { font-family: var(--serif); font-size: 16.5px; font-weight: 700; color: var(--warn); margin-bottom: 10px; }
+  .trigger > p:not(.src) { font-size: 15px; line-height: 1.85; margin-bottom: 12px; }
+  .trigger b { color: var(--warn); }
+  .trigger .src a { color: var(--accent2); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .item em, .lensbox em, .summary em, .trigger em, .caveat em { font-style: normal; text-decoration: underline; text-decoration-color: #9fb8dc; text-underline-offset: 3px; }
+  table.box.practical td { vertical-align: top; }
+  table.box.practical td:nth-child(2) { text-align: left; }
+  table.box.practical td:first-child { white-space: normal; min-width: 6.5em; }
+  @media (max-width: 640px) {
+    table.box.practical, table.box.practical tbody, table.box.practical tr, table.box.practical td { display: block; width: 100%; }
+    table.box.practical tr:first-child { display: none; }
+    table.box.practical tr + tr { border-top: 2px solid var(--accent); }
+    table.box.practical td { text-align: left; border-top: 1px solid var(--line); }
+    table.box.practical td:first-child { background: var(--fog); }
+    table.box.practical td:nth-child(3)::before { content: "Criterion — "; font-weight: 800; color: var(--accent); }
+    .trigger { padding: 16px 16px; }
+  }
+  @media print { .trigger { break-inside: avoid; } }
+</style>
+
+
+<style id="vol7-extra">
+  /* 7호: 주색 #012169(이 페이지만) · 근거 각주 · 용어 · 2단 대비 · 카드 · 규칙 목록 · 강제 상자 · 축소 상자 */
+  html:root { --accent: #012169; --muted: #5a6478; }  /* html:root = 뒤에 오는 journal.css 의 :root 보다 우선 */  /* --muted: 공통 #718096(3.95:1) → 이 페이지만 약 5.9:1 */
+  .nw { white-space: nowrap; }
+  .jband { background: #012169; }
+  sup.fn { font-size: 11px; line-height: 1; margin-left: 1px; }
+  sup.fn a { color: var(--accent2); text-decoration: none; font-weight: 700; }
+  p.basis { font-size: 12.5px; line-height: 1.65; color: #4a5568; margin: 6px 0 0; scroll-margin-top: 80px; }
+  p.basis b { color: var(--accent); }
+  p.subtitle { font-size: 14px; color: #4a5568; margin: -4px 0 12px; line-height: 1.65; }
+  .glossary { margin: 18px 0 6px; padding: 14px 18px; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+  .glossary h3 { font-size: 13px; letter-spacing: 1px; color: var(--accent); margin-bottom: 6px; }
+  .glossary dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 14px; line-height: 1.6; }
+  .glossary dt { font-weight: 700; color: var(--accent); }
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 6px; }
+  .compare .col { border: 1px solid #c9d6ea; border-top: 3px solid var(--accent); border-radius: 8px; padding: 12px 14px; background: #fff; }
+  .compare .col h4 { font-size: 14px; color: var(--accent); margin-bottom: 6px; }
+  .compare ul { list-style: none; padding: 0; font-size: 14px; line-height: 1.65; }
+  .compare li::before { content: "· "; color: var(--accent2); }
+  .compare-cap { font-weight: 700; color: var(--accent); margin-top: 14px; font-size: 14.5px; }
+  .compare-foot { font-size: 13px; color: #4a5568; margin-bottom: 10px; }
+  table.card { width: 100%; border-collapse: collapse; margin: 10px 0; border: 1px solid #c9d6ea; font-size: 14.5px; }
+  table.card th[scope=col] { background: #e9eef6; color: var(--accent); text-align: left; padding: 7px 10px; }
+  table.card th[scope=row] { width: 9.5em; color: var(--accent); text-align: left; vertical-align: top; padding: 6px 10px; border-top: 1px solid #d8e4f4; white-space: nowrap; }
+  table.card td { padding: 6px 10px; border-top: 1px solid #d8e4f4; line-height: 1.65; }
+  .pbox { background: #f0f6ff; border: 1px solid #d8e4f4; border-radius: 12px; padding: 18px 20px; }
+  .pbox h3 { font-size: 15.5px; color: var(--accent); margin: 16px 0 8px; }
+  .pbox p.lead, .pbox p.note { font-size: 14.5px; line-height: 1.75; margin: 6px 0; }
+  table.opts { width: 100%; border-collapse: collapse; background: #fff; font-size: 14.5px; }
+  table.opts th[scope=row] { width: 8.5em; text-align: left; vertical-align: top; color: var(--accent); padding: 8px 10px; border: 1px solid #d8e4f4; }
+  table.opts td { padding: 8px 12px; border: 1px solid #d8e4f4; line-height: 1.7; }
+  ol.rules { background: #fff; border: 1px solid #9fb8dc; border-radius: 8px; padding: 10px 14px 10px 40px; font-size: 14.5px; line-height: 1.65; }
+  ol.rules li { padding: 4px 0; border-bottom: 1px solid #eef2f8; }
+  ol.rules li:last-child { border-bottom: 0; }
+  ol.rules li small { display: block; color: #4a5568; font-size: 13px; }
+  .pbox p.clauses { font-size: 12.5px; color: #5a6578; margin: 4px 0 10px; padding-top: 4px; border-top: 1px dashed #d8e4f4; }
+  .enforce { background: #fff; border: 1px solid #9fb8dc; border-left: 4px solid var(--accent); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; line-height: 1.75; margin: 10px 0; }
+  .item.minibox { background: #f7f8fa; border: 1px solid #dde3ec; border-left: 4px solid var(--accent); border-radius: 10px; padding: 16px 18px; }
+  .item.minibox h2 { font-size: 18px; }
+  .item.minibox p.body { font-size: 15px; }
+  .contact { margin: 26px 0 0; padding-top: 14px; border-top: 2px solid var(--accent); font-size: 15px; }
+  .contact a { color: var(--accent2); }
+  .policy-bottom { margin-top: 18px; }
+  /* v1.9 */
+  .hero p.sub { font-size: 16px; color: #3b4a66; margin: -4px 0 10px; font-weight: 600; }
+  p.gnote { font-size: 13px; color: #4a5568; background: #f7f8fa; border: 1px solid #dde3ec; border-radius: 8px; padding: 8px 12px; margin: 0 0 14px; line-height: 1.65; }
+  .guide { margin: 18px 0 8px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px; background: #fff; scroll-margin-top: 72px; }
+  .guide h3 { font-size: 16px; color: var(--accent); margin-bottom: 8px; }
+  table.gtab { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  table.gtab th[scope=col] { background: #e9eef6; color: var(--accent); text-align: left; padding: 7px 9px; border: 1px solid #c9d6ea; }
+  table.gtab td { padding: 8px 9px; border: 1px solid #d8e4f4; line-height: 1.6; vertical-align: top; }
+  table.gtab td a.ty { font-weight: 700; }
+  table.gtab small { display: block; color: #4a5568; font-size: 12.5px; }
+  .guide p.gfoot { font-size: 13.5px; color: #333; margin: 8px 0 0; line-height: 1.7; }
+  .jump { font-size: 14px; margin: 10px 0 0; line-height: 1.9; }
+  .jump b { color: var(--accent); margin-right: 6px; }
+  .glossary h3 small { font-weight: 400; color: #4a5568; letter-spacing: 0; }
+  .endnotes p.basis { border-top: 1px solid #eef2f8; padding-top: 6px; }
+  @media (max-width: 640px) {
+    .compare { grid-template-columns: 1fr; }
+    .glossary dl { grid-template-columns: 1fr; }
+    .glossary dd { margin-bottom: 6px; }
+    table.opts th[scope=row] { width: 6.5em; }
+    table.card th[scope=row] { width: 7.5em; white-space: normal; }
+  }
+</style>
+<!-- journal-layer -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="../../assets/journal.css">
+<script src="../../assets/journal.js" defer></script>
+<!-- /journal-layer -->
+
+<style id="vol7-cards">
+  .ccard { margin: 28px 0 10px; padding: 18px 20px 14px; border: 1px solid #c9d6ea; border-top: 4px solid var(--accent); border-radius: 12px; background: #fff; scroll-margin-top: 72px; }
+  .ccard .chead h2 { font-size: 22px; color: var(--accent); margin: 6px 0 2px; }
+  .ccard .chead p.who { font-size: 14px; color: #4a5568; margin: 0 0 6px; }
+  .ccard .cbadge { display: inline-block; font-size: 12.5px; font-weight: 700; color: #7d4e00; background: #fff3cd; border-radius: 4px; padding: 2px 8px; }
+  .ccard h3 { font-size: 16px; color: var(--accent); margin: 18px 0 6px; padding-top: 10px; border-top: 1px solid #eef2f8; }
+  .ccard p { font-size: 15px; line-height: 1.75; margin: 6px 0; }
+  .ccard ul, .ccard ol { font-size: 15px; line-height: 1.75; margin: 6px 0 6px 22px; }
+  .ccard li { margin: 4px 0; }
+  .ccard table.ctab { width: 100%; border-collapse: collapse; font-size: 14px; margin: 8px 0 4px; background: #fff; }
+  .ccard table.ctab th { background: #e9eef6; color: var(--accent); text-align: left; padding: 6px 8px; border: 1px solid #c9d6ea; vertical-align: top; }
+  .ccard table.ctab td { padding: 6px 8px; border: 1px solid #d8e4f4; line-height: 1.6; vertical-align: top; }
+  .ccard p.tfoot { font-size: 13px; color: #4a5568; margin: 2px 0 8px; }
+  .ccard .copybox { position: relative; background: #f0f6ff; border: 1px solid #9fb8dc; border-left: 4px solid var(--accent); border-radius: 8px; padding: 10px 12px; margin: 8px 0; }
+  .ccard .copybox .lbl { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .ccard .copybox .txt { white-space: pre-line; font-size: 15px; line-height: 1.75; }
+  .ccard .copybox button { position: absolute; top: 8px; right: 8px; font-size: 12.5px; border: 1px solid #9fb8dc; background: #fff; color: var(--accent); border-radius: 4px; padding: 2px 8px; cursor: pointer; }
+  .ccard pre.code { background: #f7f8fa; border: 1px solid #dde3ec; border-radius: 6px; padding: 10px 12px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; }
+  .ccard .glance { margin: 8px 0 4px; padding: 10px 12px; background: #f7f9fc; border: 1px solid #d8e4f4; border-radius: 8px; }
+  .ccard .glance .gt { font-size: 12.5px; font-weight: 700; color: var(--accent); margin: 0 0 4px; }
+  .ccard .glance p { font-size: 14.5px; line-height: 1.65; margin: 3px 0; }
+  .ccard .glance p b { color: var(--accent); }
+  .ccard p.basis { font-size: 12.5px; color: #5a6578; margin: 4px 0 8px; padding-top: 4px; border-top: 1px dashed #d8e4f4; }
+  .ccard p.last { margin-top: 14px; padding: 8px 12px; background: #f7f8fa; border-left: 4px solid var(--accent); font-size: 14.5px; }
+  .cintro { font-size: 15px; line-height: 1.75; margin: 10px 0; }
+  .cprint { font-size: 13px; color: #4a5568; }
+  ol.cnotes { font-size: 13px; line-height: 1.65; color: #333; padding-left: 26px; }
+  ol.cnotes li { margin: 4px 0; scroll-margin-top: 72px; }
+  .backlink { margin: 18px 0; font-size: 15px; }
+  @media (max-width: 640px) {
+    .ccard { padding: 14px 12px 10px; }
+    .ccard table.ctab { font-size: 13px; }
+    .ccard .copybox button { position: static; margin-top: 6px; }
+  }
+  @media print {
+    .masthead, .rail, .toc, .guide, .copybox button, .backlink, .cprint { display: none !important; }
+    .ccard { break-before: page; border: 0; border-top: 3px solid #012169; padding: 0; margin: 0; }
+    .ccard h3, .ccard table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body data-vol="7">
+
+<div class="masthead">
+  <div class="inner">
+    <div class="brand">DGIST CTL · AI in Teaching Trend Report</div>
+    <div class="crumb"><a href="../../">Archive</a><span>Vol. 1, No. 7 (Dec. 2026)</span><a href="../" style="margin-left:14px">Issue 7 full text</a><a href="../../../vol7/cards/" style="margin-left:14px">한국어</a></div>
+  </div>
+</div>
+
+<div class="jband"></div>
+<div class="hero">
+  <div class="inner">
+    <div class="arttype">Cards · Course Cards</div>
+    <h1>Operating Cards by Course Type</h1>
+    <p class="sub">Even the Specifications Were Written by the Agent — What to Grade Instead of the Product</p>
+    <p class="lede">The five course cards and the common card follow the same order (typical course → category and wording → limits on AI → what students write first → record form → defense questions → short rubric → time needed → obstacles and cautions → working with CTL). You can print one card or send its link to a colleague. An “At a glance” box at the top of each card gives the course it fits, what to use right away, the time needed and the strength of the evidence. Every card is <b>this issue's proposal</b>, and its effect has not been tested, so the card text does not repeat “this issue's proposal” sentence by sentence. Facts from published material carry a [number] note, guideline content is listed in a “Guideline clauses” line at the end of the section, and every time estimate states its assumptions. In those lines, “instructor guideline” and “learner guideline” are the two parts of the DGIST AI ethics guidelines (an unpublished document to take effect in the <span class="nw">2027-1</span> semester).</p>
+  </div>
+</div>
+
+<div class="paper">
+<div class="article">
+    <aside class="rail" aria-label="Cards">
+      <div class="rlabel">Cards</div>
+      <nav id="railnav"><a href="#card-code">Large coding course</a><a href="#card-lab">Lab and data analysis</a><a href="#card-essay">Essay and presentation</a><a href="#card-problem">Problem set and calculation</a><a href="#card-research">Research code</a><a href="#card-common">Common card</a><a href="#cnotes">Notes and sources</a></nav>
+    </aside>
+
+  <div class="toc">
+    <a href="#card-code">Large coding course</a><a href="#card-lab">Lab and data analysis</a><a href="#card-essay">Essay and presentation</a><a href="#card-problem">Problem set and calculation</a><a href="#card-research">Research code</a><a href="#card-common">Common card</a>
+  </div>
+  <p class="cprint">To print one card, choose its page range in your browser's print dialog. Each card starts on a new page.</p>
+  <div class="guide">
+    <h3>Where to start for your course</h3>
+    <div class="tablewrap"><table class="gtab"><tr><th scope="col">Course type</th><th scope="col">What students write first</th></tr><tr><td><a class="ty" href="#card-code">Large coding course</a><small>60 or more students, coding in every assignment, 1–2 TAs</small></td><td>A specification draft pushed before the deadline</td></tr><tr><td><a class="ty" href="#card-lab">Lab and data analysis</a><small>Weekly lab reports, students in pairs</small></td><td>The decision criteria in a pre-lab report submitted before the experiment</td></tr><tr><td><a class="ty" href="#card-essay">Essay and presentation</a><small>No coding, drafts and revisions</small></td><td>A one-sentence thesis and outline written in class</td></tr><tr><td><a class="ty" href="#card-problem">Problem set and calculation</a><small>Weekly problem sets and exams</small></td><td>A one-line solution approach for each problem</td></tr><tr><td><a class="ty" href="#card-research">Research code</a><small>Shared repositories in a graduate lab</small></td><td>Functional requirements and how to check them</td></tr></table></div>
+    <p class="gfoot">For coding projects or capstones of about 30 students, see the “30 students” row, “Everyone defends” column, in the table in section 8 of the large coding course card. The defense script to hand to TAs is in the common card, which applies to every course.</p>
+  </div>
+
+  <section class="ccard" id="card-code">
+    <div class="chead"><span class="cbadge">This whole card is this issue's proposal · effect not tested</span><h2>Large coding course</h2><p class="who">Undergraduate, 60–100 or more students · coding in every assignment · 1–2 TAs</p></div>
+    <div class="glance"><p class="gt">At a glance</p><p><b>Fits</b> · Large courses where students submit code for every assignment and no one can read it all. Coding projects or capstones of about 30 students too.</p><p><b>Use right away</b> · The three written items in section 6 (straight into an exam), the rubric in section 7, the “public material” wording in section 2</p><p><b>Time needed (calculation example)</b> · 100 students with two TAs: about 2 hours 30 minutes per TA per assignment (sampled defenses and sampled reading). Moving to written items: no meetings, about 5 hours of grading</p><p><b>Strength of evidence</b> · A preprint on the first assignment of one course at one university, plus public course policies and instruction files. The way this card runs a course has not been tested.</p></div>
+    <h3>1. Typical course</h3>
+      <p>Students submit code for every assignment, and there is little time for anyone to read it. Coding projects or capstones of about 30 students can use this card too; see the “30 students” row, “Everyone defends” column, in the table in section 8.</p>
+    <h3>2. Category and wording</h3>
+      <p>Likely choices are “Limited use” (the agent acts only as a TA, as in CS336) or “Permitted” (as at CMU). Notes you can add to the policy statement:</p>
+      <ul><li>Prohibited: “(including AI autocomplete that suggests code)”</li><li>Limited use: “(no writing code or solutions)”</li><li>Permitted: “(the author line in each commit and the transcripts)”, and after the first draft, “(the specification draft)”</li></ul>
+      <p>If you choose “Permitted,” it collides with the ban on entering non-public course materials, because an agent reads the handout and starter code in the repository. One way out is to designate the handout and starter code as public material. Example wording for the syllabus:</p>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">The assignment handouts and starter code for this course are designated as public material, and students may enter them into AI tools. Do not enter other students' code or non-public tests and grading materials.</div><button type="button" class="cbtn">Copy</button></div>
+      <p>If you reuse the same assignment every year, designating it public may be a burden; you can narrow AI use for that assignment to the TA role. The syllabus still states one category for the course; what you set per assignment is the permitted scope within that category. This is because the guidelines' “Prohibited” is a category for the whole course.</p>
+      <p>The other route is an environment that excludes inputs from training at the source, such as an enterprise service, with identifying information masked before input. It needs such an environment for every student, so in practice it becomes possible once university tools are decided. University-provided tools will be announced once decided.</p>
+      <p>In team assignments, shared work such as a teammate's draft or code goes into AI tools only when two conditions are met (a training-excluded environment; pseudonymization, anonymization or masking before input) (whether teammates' work is “other students' submissions” is not in the guidelines — this issue's interpretation). If it is unclear whether it may be entered, ask the instructor first. Teammates' consent does not replace the two conditions. Author names and e-mail addresses in commits are identifying information too, so configure the agent not to receive them.</p>
+      <p class="basis">Guideline clauses: Ban on entering non-public materials, asking the instructor first, commit author information as identifying information — learner guideline 5.1.1 / “Prohibited” is a category for the whole course — instructor guideline 1.1.1 / University-provided tools — guidelines Chapter 04, section B</p>
+    <h3>3. Limits on AI — options</h3>
+      <ul><li>(a) TA role only: the agent explains, gives hints for finding errors and reviews code, but does not edit the repository, run commands or write solutions. CS336's AGENTS.md says so, and courses at KAIST, the University of Toronto, the University of Washington and Charles University use similar files. Some ban even pseudocode; others allow 2–5 line examples<sup class="fn"><a href="#cn1">[1]</a></sup>.</li><li>(b) Specification first, then permitted: students use the agent only after committing their first specification draft (the recommendation of the study authors in item 1). The 10 repository rules in Practice Box 3 work this way.</li><li>(c) A different scope for each assignment or problem: an example problem set in a mathematics instructor's badge repository labels each problem separately, even within one problem set (e.g., “AI Not Permitted” for a bisection-by-hand problem, “AI Debugging Only” for a debugging problem)<sup class="fn"><a href="#cn2">[2]</a></sup>. You could likewise use “debugging only” for practice and “use with disclosure” for projects. The syllabus still states one category for the course (usually “Limited use”); what you set per assignment is the permitted scope within it.</li></ul>
+      <p class="basis">Guideline clauses: One category per course — instructor guideline 1.1.1</p>
+    <h3>4. What students write first, and how to verify it</h3>
+      <p>What students write first is the first specification draft. Ways to check when it was submitted, from most to least reliable:</p>
+      <ol><li>Have students write and push it during a lab session (most reliable).</li><li>Check the push time recorded by the GitHub server, or set student repositories to read-only at the deadline. Students can change the date in a commit on their own computer, so do not use it to judge deadlines<sup class="fn"><a href="#cn3">[3]</a></sup>.</li><li>For 100 students, download at the draft deadline a list of every repository's latest commit (commit hash and whether the specification file exists); TAs can then grade A from this list without opening repositories one by one. How to collect the list in one go (commands, permissions) depends on how the university's GitHub organization is run, so it needs checking with the IT team. If you use Classroom 50, it has a command that downloads every student repository at once<sup class="fn"><a href="#cn4">[4]</a></sup>.</li><li>The “Agent: none” line in a commit is a label students add themselves. In the study in item 1, only 3 (1%) of 277 specifications came in commits declared as written by students<sup class="fn"><a href="#cn5">[5]</a></sup>. The Linux kernel dropped its AI-assistance tag because, according to the commit message, only about 10% of commits carried it, so “its absence says nothing about how a patch was made”<sup class="fn"><a href="#cn6">[6]</a></sup>. We suggest using this label only together with method 1 or 2 or a defense.</li></ol>
+    <h3>5. Record form</h3>
+      <p>Add an author line at the end of each commit message. For example:</p>
+      <pre class="code">Specification draft: 3 acceptance criteria for failed login
+Agent: none
+
+Show an error message on failed login
+Agent: Claude Code</pre>
+      <p>Put conversation transcripts in the transcripts/ folder unchanged, and mask personal information as [redacted]. A review record needs only three columns: what changed / why / which test was checked.</p>
+    <h3>6. Three defense questions — aloud, or in writing during an exam</h3>
+      <p>Oral defense (5 minutes, notes allowed, no AI or laptop):</p>
+      <ol><li>“Pick one acceptance criterion in this specification and give an input that would fail it.”</li><li>“Pick one change you recorded in your review. Without that change, what would have gone wrong, and with which input?”</li><li>“In which file and function is this feature? If you had to change one behavior without AI, where would you edit?”</li></ol>
+      <p>If oral defenses for 100 students are not feasible, you can turn the same questions into written items in an exam or in class (under supervision; written at home, they can be answered with AI):</p>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">Written 1. Write one acceptance criterion from your specification (your team's, for a team assignment) and one input that would fail it.
+Written 2. Pick one change you recorded in your review and write what would have gone wrong, and with which input, without that change.
+Written 3. If you had to change one behavior of your assignment without AI, write which file and function you would edit and what you would change.</div><button type="button" class="cbtn">Copy</button></div>
+    <h3>7. Short rubric — large course version (example weights)</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Item</th><th scope="col">Points</th><th scope="col">How to check</th></tr><tr><td>A First draft</td><td>5</td><td>5 if the draft-deadline commit list shows the specification, otherwise 0 (completion)</td></tr><tr><td>A′ Understanding of the draft (written 1)</td><td>10</td><td>Written item 1 in an exam or class (an acceptance criterion from the student's own specification and an input that fails it): 0, 5, 10. Every student</td></tr><tr><td>B Review record</td><td>15</td><td>15 if submitted (completion). If nothing needed changing, two checked places with methods instead. TAs read only the sampled records closely and ask for missing reasons before the next assignment</td></tr><tr><td>C Explanation (written 2 and 3)</td><td>20</td><td>Written items 2 and 3 in an exam or class (0, 5, 10 each; every student). A sampled oral defense (pass/redo) can be added to confirm that records are the student's own</td></tr><tr><td>D Product</td><td>40</td><td>Automated tests</td></tr><tr><td>E Process record submitted</td><td>10</td><td>AI use note and author lines (completion)</td></tr></table></div>
+      <p class="tfoot">Total 100 points (5+10+15+20+40+10). “Completion” means full points for submitting; the content is not graded (example weights).</p>
+      <ul><li><b>Score unit</b>: A, B, D and E (70 points) are graded for each assignment and averaged over the term; A′ and C (30 points) are graded from the written items in the midterm and final (or in class) and averaged; the two are added into a 100-point assignment score for the term. Written item 1 asks about the specification from the assignment submitted just before that exam. These written-item points are left out of the exam score and go only into the term assignment score, so they are not counted twice; allow about 15 minutes of exam time for the three items (assuming about 5 minutes each).</li><li><b>Why A is down to 5</b>: a file in the commit list shows when it was submitted, not who wrote it (the 69% in the study in item 1). So understanding of the draft is checked for every student through A′ (written item 1).</li><li><b>Why B is a completion item</b>: review skill is checked for every student by written item 2 in C.</li><li><b>If written items are not possible</b>: drop A′ and C and rescale A, B, D and E (70 points) to 100 (×100/70). But then students not drawn have no understanding or explanation skill in their grade.</li><li><b>D</b>: convert your current automated-test score to 40 points.</li></ul>
+    <h3>8. Time needed — one assignment (calculation example)</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Size</th><th scope="col">Everyone defends</th><th scope="col">Random quarter defends</th><th scope="col">Read A and B for all</th><th scope="col">Read A and B for a quarter</th></tr><tr><td>30 students</td><td>about 3 hours</td><td>about 50 minutes (8 students)</td><td>about 3 hours</td><td>about 50 minutes (8 students)</td></tr><tr><td>60 students</td><td>about 6 hours</td><td>about 1 hour 30 minutes (15 students)</td><td>about 6 hours</td><td>about 1 hour 30 minutes (15 students)</td></tr><tr><td>100 students</td><td>about 10 hours</td><td>about 2 hours 30 minutes (25 students)</td><td>about 10 hours</td><td>about 2 hours 30 minutes (25 students)</td></tr></table></div>
+      <p class="tfoot">Assumptions: 5 minutes per defense plus 1 minute changeover; 3 minutes to read each of A and B (2 per student). The 3 minutes is a completion check (whether it was submitted and the sections are filled in); if you also judge the quality of the content, allow 8–10 minutes each. The table excludes re-explanations, confirmation steps and scheduling.</p>
+      <ul><li><b>100 students, sampled defenses and sampled reading</b>: about 5 hours per assignment, or about 2 hours 30 minutes each for two TAs.</li><li><b>Whole term</b>: assuming 6 assignments a term, about 30 hours a term — about 15 hours each with two TAs, about 30 hours with one.</li><li><b>Written defenses</b>: they take place in exam time, so there are no meetings, but at 3 minutes per student, grading 100 students takes about 5 hours.</li><li><b>If that exceeds TA contract hours</b>: you can move defenses to written items (section 6).</li></ul>
+    <h3>9. What to decide before the term, and obstacles</h3>
+      <ol><li>The GitHub organization that will hold student repositories, and its owner (instructor or department)</li><li>Upgrading the organization to Team (teacher verification) — needed for protection rules on private repositories</li><li>An Actions-minutes budget if you use automated grading</li><li>How to collect the draft-deadline commit list in one go (check with the IT team)</li><li>How to move scores into the LMS gradebook</li></ol>
+      <p><b>If GitHub cannot be set up before the term — a minimal version</b></p>
+      <ol><li>Collect the specification draft as an LMS assignment at the draft deadline (A).</li><li>Collect code as you do now and grade it by automated tests (D).</li><li>Put the three written items in section 6 into the midterm and final (item 1 for A′, items 2 and 3 for C). If you use only one or two, leave out the points for the missing items and rescale the rest to 100.</li></ol>
+      <p>Even if you postpone repository rules, protection rules and commit-list collection to a later term, you keep the core of this card (writing first and checking explanations). This issue could not check how the LMS blocks late submissions or shows timestamps, so we suggest testing it in a trial course before the term.</p>
+      <ul><li><b>Handing out and collecting repositories</b>: GitHub Classroom closed on Aug. 28, 2026, and GitHub points to the commercial Codio and the open-source Classroom 50 as alternatives<sup class="fn"><a href="#cn7">[7]</a></sup>. Classroom 50 is free and can set all student repositories to read-only at the deadline, but it has no LMS grade sync, so you download a score file (CSV) and transfer it; the organization must be on GitHub Team or higher, and automated grading draws on the organization's Actions minutes (3,000 minutes a month on the Team plan, at least 2 minutes per run)<sup class="fn"><a href="#cn4">[4]</a></sup>. We suggest measuring the cost with a test organization before the term.</li><li><b>Plans for protection rules</b>: for private repositories, protection rules require GitHub Team or higher. Verified teachers can upgrade an organization to Team free of charge through GitHub Education<sup class="fn"><a href="#cn8">[8]</a></sup>.</li><li><b>When the instructor removes history</b>: if a student commits personal information and the instructor removes it from the history, the commit hashes change. Record the time and the new commit hash; if you turned on the setting that applies protection rules to admins as well (no bypass), you need to turn it off only for that moment.</li><li><b>Supervised exams</b>: if agents can finish assignments, slightly raising the weight of supervised exams or in-class written items may be the cheapest response in a large course. Exams alone, however, show little of design and review skills.</li><li><b>Fair sampling</b>: announce in the first week that students will be drawn at random and what kinds of questions they will face. The drawing rule: for each assignment, draw half at random from students not yet drawn and half from everyone, including those already drawn, so that everyone defends at least once a term; at least one per team. You can then answer “why me?” with the announced rule.</li><li><b>Some courses use a review ledger instead of defenses</b>: Michigan's EECS 498 requires AI use and has students commit a design document and a review record before implementation, without individual oral defenses<sup class="fn"><a href="#cn9">[9]</a></sup>.</li><li>This issue could not check how to connect the LMS (Blackboard) with GitHub, or how to move the rubric into an LMS rubric.</li></ul>
+    <h3>10. Working with CTL</h3>
+      <p>We can work with you on choosing a category and wording for your course, moving rubric weights, and scheduling defenses. Please write to ctl@dgist.ac.kr. We can also help look into the parts, such as repository management, that need checking with the IT team.</p>
+    <p class="last">The more we ask for records, the more records can become a performance. So we suggest checking understanding through the student's explanation rather than the record. Misconduct is decided separately, through the instructor's confirmation procedure.</p>
+  </section>
+
+  <section class="ccard" id="card-lab">
+    <div class="chead"><span class="cbadge">This whole card is this issue's proposal · effect not tested</span><h2>Lab and data analysis</h2><p class="who">Undergraduate, 40 students · weekly lab reports · students in pairs · 2 TAs</p></div>
+    <div class="glance"><p class="gt">At a glance</p><p><b>Fits</b> · Courses with a weekly lab report, and data-analysis assignments. Only three things are added to the pre-lab reports and signed raw data you may already use (section 1).</p><p><b>Use right away</b> · The completed policy field in section 2 (adapt as you need), the three defense questions in section 6, the rubric in section 7</p><p><b>Time needed (calculation example)</b> · About 1 hour a week of new work per TA. If the topic changes every week, about 1 hour 20 minutes a week</p><p><b>Strength of evidence</b> · All evidence comes from software courses. Applications in lab courses were not covered as evidence, so we suggest piloting it for a term.</p></div>
+    <h3>1. Typical course</h3>
+      <p>Students run an experiment and submit a report every week, with calculations, graphs and fits from their measurements. Data-analysis assignments can use this card too. If you already use pre-lab reports and signed raw data, what is new is three things: one line of decision criteria in the pre-lab report, the change-record table (section 5) and defenses (oral checks) for a few students each week.</p>
+    <h3>2. Category and wording</h3>
+      <p>If the goal is for students to measure and interpret by themselves, “Limited use” may fit. An example learning goal and wording note:</p>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">Learning goal: Students can test a hypothesis against measurements and interpret the error themselves.
+Wording note (at the end of Limited use): (lab courses: no creating or altering raw data, and no having AI write the interpretation or discussion)</div><button type="button" class="cbtn">Copy</button></div>
+      <p>A completed policy field (hypothetical lab course, 40 students, weekly reports) — adapt as you need:</p>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">[Scope of AI use] In assignments for this course, students may use chat AI only in a teaching-assistant role, such as explanations, hints for finding errors and review comments, and may not have it produce answers or work (lab courses: no creating or altering raw data, and no having AI write the interpretation or discussion). Students who use AI state the purpose, the reason and the part used in an “AI use note” at the end of the report and cite it in the report's reference style. Grading is based on work students produce themselves and on their spoken explanations. AI tools may not be used in exams or defenses (students who need assistive technology, e.g. for a disability, arrange it in advance). Do not enter personal information, other students' submissions or non-public course materials into AI tools. Violations are handled under this course's policy and the university's academic and disciplinary regulations. Spell checkers may be used.
+[Grading] Each weekly report is graded on the pre-lab report (10), the change record (20), data and analysis (60), and the signed raw data and records (10). Pre-lab reports are due before the experiment starts, and the raw-data sheet is signed by a TA when the experiment ends.
+[Defense (oral check)] Each week a few students explain the results of last week's report aloud for 5 minutes. Half are drawn at random from students who have not yet explained and half from all students, so that everyone does so at least once a term. The selection method is announced in the first week, and students whose explanation falls short get another chance. The defense is a learning check, and points are not deducted on the basis of it alone.</div><button type="button" class="cbtn">Copy</button></div>
+    <h3>3. Limits on AI — options</h3>
+      <ul><li>(a) Students write calculation and fitting code themselves: for courses where the calculation itself is the learning goal.</li><li>(b) Calculation, fitting and plotting code from AI is allowed: students then submit the code with the input data, and rerunning it must reproduce the graph in the report.</li><li>(c) Only sentence polishing is allowed: students write the content of the discussion, and AI is used only for spelling and polishing.</li></ul>
+      <p>Whatever you choose, we suggest <b>banning the use of AI to create raw data or to fill in missing data points</b>.</p>
+      <p>How these map to categories: (a) and (c) fall under “Limited use.” Because AI writes the calculation code in (b), it goes beyond this issue's “Limited use” wording (TA role only). Under the guidelines' definitions it still falls within “Limited use,” where the instructor sets the permitted scope. To keep (b), add to the end of the wording note in section 2: “(calculation, fitting and plotting code may come from AI, and that code and the input data are submitted with the report).”</p>
+      <p class="basis">Guideline clauses: “Limited use” is the category in which the instructor sets the permitted scope — instructor guideline 1.1.1</p>
+    <h3>4. What students write first, and how to verify it</h3>
+      <ol><li>Have students write the hypothesis, expected results and <b>decision criteria</b> in the pre-lab report, due before the experiment starts. A TA can also check the hypothesis page (signature or photo) as the experiment starts.</li><li><b>Raw-data integrity</b>: when the experiment ends, a TA signs or photographs the raw-data sheet. The graphs in the report must be reproducible from these raw data, and students give a reason for every data point they exclude. This plays the role that the “reference record outside the repository” plays in coding courses.</li><li>At the graduate or lab level, there are tools that automatically record which command, script and input produced a graph file (e.g., datalad run)<sup class="fn"><a href="#cn10">[10]</a></sup>. For undergraduate courses, submitting the raw data, the code and a rerun may be enough.</li></ol>
+    <h3>5. Record form — the change record runs from raw data to graph</h3>
+      <p>The change record is not about sentences AI polished; students record what they changed between the raw data and the calculations or graphs. Example form:</p>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">What changed</th><th scope="col">Why</th><th scope="col">Where in the raw data</th></tr><tr><td>Excluded measurement 3</td><td>Taken right after the thermometer was replaced; far from the other measurements</td><td>Raw-data sheet p. 2, row 3</td></tr><tr><td>Narrowed the fitting range to 0–40 seconds</td><td>Sensor saturates after 40 seconds</td><td>Raw-data sheet p. 3</td></tr></table></div>
+      <p class="tfoot">If nothing was changed, record two points checked and found correct, with how they were checked (recalculation, comparison with raw data). If AI was used, add an AI use note (tool, stage, what was changed; if needed, what was entered and what came back). The rows are examples of the form.</p>
+    <h3>6. Three defense questions</h3>
+      <ol><li>“By your decision criteria, does this result support the hypothesis?”</li><li>“How would you explain one value that differed from what you expected?”</li><li>“If you excluded or corrected a data point, why, and would the conclusion change if you put it back?”</li></ol>
+      <p>You can add the largest source of error and how to reduce it as a fourth question.</p>
+    <h3>7. Short rubric — weekly report version (example weights)</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Item</th><th scope="col">Points</th><th scope="col">How to check</th></tr><tr><td>A Pre-lab report</td><td>10</td><td>10 if it has decision criteria (e.g., the hypothesis holds if the slope is within ±5% of the theoretical value) and was submitted before the experiment, 5 if the decision-criteria field is empty, 0 if not submitted (whether the criteria are right is not judged)</td></tr><tr><td>B Change record</td><td>20</td><td>20 if submitted (completion). TAs read closely only for students drawn that week</td></tr><tr><td>D Product</td><td>60</td><td>Accuracy of data and analysis; does the discussion interpret the results against the decision criteria?</td></tr><tr><td>E Signed raw data and records submitted</td><td>10</td><td>Raw-data sheet signed (or photographed) and AI use note (completion)</td></tr><tr><td>C Defense (oral check)</td><td>pass/redo</td><td>Drawn students only. A check, not a score (for redo, see below the table)</td></tr></table></div>
+      <p class="tfoot">“Completion” means full points for submitting; the content is not graded. C is a check, not a score, so it comes last in the table (example weights).</p>
+      <ul><li><b>What is new</b>: weekly grading still centers on D, as now. What is new is checking A and E and reading B closely for the students drawn.</li><li><b>When C is redo</b>: give another chance to explain; if the explanation and the record still do not match, do not change the score directly; pass it to the instructor of record for a confirmation step such as a meeting or written statement before anything affects the grade (instructor guideline 1.2.3).</li><li><b>Why C is a check rather than a score</b>: so that a path to lost points does not open only for students who happen to be drawn. To put explanation skill into the grade, you can give the questions in section 6 to every student as written items in the midterm and final.</li><li><b>If the completion items feel too heavy</b>: reduce the items graded on submission and form (A, B and E, 40 points in total) by lowering B to 10 and raising D to 70.</li></ul>
+    <h3>8. Time needed — each week (calculation example)</h3>
+      <ul><li>Defenses: drawing about 7 students a week for 12 weeks makes 84 defenses, about two per student on average for 40 students. At 6 minutes each, about 40 minutes a week, or about 20 minutes each for two TAs. Drawing half from students not yet drawn and half from everyone lets students who have explained be drawn again, and 3–4 a week from those not yet drawn over 12 weeks comes to about 40, so everyone still defends at least once.</li><li>When to hold defenses: on last week's report, during this week's lab session. While students wait for heating or measurement, a TA goes round the benches and talks with each drawn student for 5 minutes; if the experiment leaves no waiting time, use the clean-up time at the end. On redo, give another chance in next week's session. In the re-explanation, ask again the one question the student got stuck on and check only whether the answer matches the record.</li><li>Checking pre-lab reports and signing raw data: checking a pair's two (individual) pre-lab reports together at the start and signing (or photographing) the raw-data sheet at the end, 1 minute each for each pair, takes 20 pairs × 2 minutes = about 40 minutes per session, or about 20 minutes each for two TAs.</li><li>Close reading of B: 7 students that week × 3 minutes = about 20 minutes a week.</li><li>TA calibration: in a week when the experiment changes, both TAs grade the same 3 submissions independently and agree on the cells where they differed. At 3 minutes each plus 10 minutes to agree, about 20 minutes per TA.</li></ul>
+      <p><b>Total</b>: the first three (defenses, checking and signing, reading B) add about 1 hour a week per TA; in a week when the topic changes, calibration adds 20 minutes. If the topic changes every week, as in many science labs, that is about 1 hour 20 minutes every week.</p>
+      <ul><li><b>To reduce it</b>: calibrate with 3 submissions only in the first two weeks and afterwards grade just 1 together (3 minutes to grade plus about 7 minutes to agree, about 10 minutes).</li><li><b>Assumptions</b>: each line states its own. These are not measurements, so we suggest adjusting after the first two weeks. Re-explanations and confirmation steps are not included.</li></ul>
+    <h3>9. Obstacles and cautions</h3>
+      <ul><li><b>Pairs</b>: partners share the data but each writes their own discussion. Pre-lab reports are submitted individually, and each pair signs one raw-data sheet. Because partners share the data, the pair may submit one table from section 5 (what changed, why, where in the raw data) together. What each student submits separately is the discussion and a line or two on how one change in that table altered their own conclusion (or did not). So B (change record) is graded on this individual part, individually along with C (defense).</li><li><b>Entering a partner's material into AI tools</b>: a partner's raw data or draft follows the rule for joint work. If it is unclear whether it may be entered, check with the instructor before entering it, and enter it only when two conditions are met (a training-excluded environment; pseudonymization, anonymization or masking before input).</li><li><b>Limits of the evidence</b>: all evidence behind this card comes from software courses. This survey centered on policy and instruction files published in course repositories and on research in software courses, so cases applying this approach in lab courses were not covered as evidence. One option is to pilot it in one or two courses for a term.</li><li>This issue could not check how the LMS blocks late submissions or shows timestamps. If you collect pre-lab reports through the LMS, we suggest testing it before the term.</li></ul>
+      <p class="basis">Guideline clauses: Check with the instructor before entering when unclear — learner guideline 5.1.1</p>
+    <h3>10. Working with CTL</h3>
+      <p>We can work with you on choosing a category and wording for your course, moving rubric weights, and scheduling defenses. Please write to ctl@dgist.ac.kr. If you would like to pilot this in a lab course, we can plan how to run it together.</p>
+    <p class="last">The more we ask for records, the more records can become a performance. So we suggest checking understanding through the student's explanation rather than the record. Misconduct is decided separately, through the instructor's confirmation procedure.</p>
+  </section>
+
+  <section class="ccard" id="card-essay">
+    <div class="chead"><span class="cbadge">This whole card is this issue's proposal · effect not tested</span><h2>Essay and presentation</h2><p class="who">General education and writing · 30 students · no coding · drafts and revisions</p></div>
+    <div class="glance"><p class="gt">At a glance</p><p><b>Fits</b> · General education, writing and presentation courses that already use draft, feedback and revision. No coding.</p><p><b>Use right away</b> · The note in section 2 (spell checking only, sentence polishing, or none), the in-class thesis and outline in section 4, the rubric in section 7</p><p><b>Time needed (calculation example)</b> · Everyone defends once a term: 30 students × 6 minutes = about 3 hours. Less extra time if added to writing conferences.</p><p><b>Strength of evidence</b> · Material on writing courses is limited to one instructor's blog case, one university's public form and company training material with a conflict of interest. This card carries over the structure from software courses.</p></div>
+    <h3>1. Typical course</h3>
+      <p>You already collect drafts, give feedback and ask for revisions. What is new is that AI can write those drafts and revision notes too. This card adds only a way to check when and by whom something was written to the process-based writing you already do.</p>
+    <h3>2. Category and wording</h3>
+      <p>If the goal is for students to build their own thesis and write their own sentences, “Limited use” or “Prohibited” may fit. Example wording note:</p>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">(writing courses: students write their thesis and paragraphs themselves. AI tools [① may be used only for spell checking / ② may be used to polish individual sentences, and the before and after of each polished sentence is kept in the change record / ③ are not used, including spell checkers]. Polishing means changing only the wording within a sentence; adding new sentences or changing a claim, evidence or how strongly the thesis is stated counts as having AI write the work.)</div><button type="button" class="cbtn">Copy</button></div>
+      <p>Keep only one of the three options in [ ]. They are the same as options ①②③ in section 3.</p>
+      <ul><li><b>Showing that the note takes precedence</b>: it helps students to put one line in the syllabus, “The permitted scope of AI tools follows the writing-course note below,” so they know that the note takes precedence over “explanations, hints for finding errors and review comments” in the basic “Limited use” statement.</li><li><b>To allow AI review comments too</b>: to allow AI review comments on drafts (comments on the thesis or structure) as well, you can add to ②: “Students may get AI review comments on drafts, and record the comments received and whether they acted on them in the AI use note.”</li><li><b>If you choose “Permitted”</b>: if learning to write with AI is itself a goal of the course, you can also choose “Permitted.” Then settle two things first. Give an alternative so the work can be done with free or university-provided tools, and add “If the cost of tools is a burden, let me know in the first week.” Also, even in a course where use is permitted, non-public course materials may not be entered into AI tools, including external AI services.</li></ul>
+      <p class="basis">Guideline clauses: Fair access — instructor guideline 4.1.2 / Ban on entering non-public materials — learner guideline 5.1.1</p>
+    <h3>3. Limits on AI — options for spelling, polishing and translation</h3>
+      <p>The guidelines state that “whether to include auxiliary tools such as general autocomplete at the level of keywords or variable names, spell checkers and translators in the ban is for the instructor to decide in the syllabus or elsewhere” (definitions; our translation). Example options:</p>
+      <ul><li>① Spell checkers only: no AI that rewrites sentences.</li><li>② Sentence-level polishing with a before-and-after record: students keep the before and after of each polished sentence in the change record.</li><li>③ Not even spell checkers (for example, a first-term writing course). The course category is whichever of “Limited use” or “Prohibited” fits the whole course.</li></ul>
+      <p>You can set English abstract translation separately. For example: “Write the English abstract yourself; use translators only to check it.”</p>
+    <h3>4. What students write first, and how to verify it — most reliable first</h3>
+      <ol><li>A one-sentence thesis and outline handwritten or submitted during class (most reliable).</li><li>Submission to the LMS in advance (proves only the submission time; it cannot show whether AI wrote the outline).</li><li>A link to the document's version history (again proves only the time). One instructor who required version-history links found that 10–20% of students omitted them, and that AI use at the brainstorming and outline stage was hard to police (personal blog, a case)<sup class="fn"><a href="#cn11">[11]</a></sup>.</li></ol>
+      <p><b>An example of running it</b>: 1–2 weeks before the draft is due, have students handwrite a one-sentence thesis and a 3–5 line outline in the first 15 minutes of class, photograph them and hand them back. A thesis that shifts during writing is natural, so do not take points off just because the draft differs from this outline. Instead, have students note in one line in the change record (B) what they changed and why; the shift itself then becomes evidence of the student's own judgment. Students who find handwriting difficult can submit through the LMS during class.</p>
+    <h3>5. Record form — an example AI use note</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Tool (version)</th><th scope="col">Stage</th><th scope="col">What was entered</th><th scope="col">What came back</th><th scope="col">What was accepted</th><th scope="col">What was not accepted, and why</th></tr><tr><td>Chat AI</td><td>Second revision</td><td>My 3 paragraphs (names masked)</td><td>Polishing suggestions in 6 places</td><td>2 places (word order)</td><td>4 places — they changed how strongly my thesis was stated</td></tr></table></div>
+      <p class="tfoot">The columns closely match the AI use disclosure form of a US university's teaching center (tool, version, how it was used, the human's review role)<sup class="fn"><a href="#cn12">[12]</a></sup>. The row is an example of the form.</p>
+      <p>If the course names one format for change records — Word's Track Changes or a document's version history — you avoid 30 students submitting in 30 formats (feature names may differ by program version). Students writing in Hangul (HWP) can use Hangul's track-changes feature or submit the file before and after revision together. Students who did not use AI submit “AI use note: none” and the revision history of their own draft. Students who had little to change fill B by explaining, for two places, why a paragraph they left unchanged works as it is.</p>
+    <h3>6. Three defense questions — in a writing conference</h3>
+      <ol><li>“Where does one piece of evidence for your thesis come from, and why do you trust it?”</li><li>“Had you accepted an AI suggestion you rejected (or changed a sentence you kept), how would the piece differ?”</li><li>“What is the strongest objection, and your answer?” (can sit in the Q&amp;A after a presentation)</li></ol>
+    <h3>7. Short rubric — writing version (example weights)</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Item</th><th scope="col">Points</th><th scope="col">Not yet</th><th scope="col">Meets</th><th scope="col">Excellent</th></tr><tr><td>A Thesis and outline</td><td>10</td><td>Only a topic</td><td>The thesis stands in one sentence and the outline supports it</td><td>The outline also anticipates objections</td></tr><tr><td>B Change record</td><td>15</td><td>Changes only, no reasons</td><td>Reasons are explained as problems of reader, thesis or evidence</td><td>The changes made for those reasons actually solved the problem</td></tr><tr><td>C Spoken explanation</td><td>15</td><td>Cannot answer that question with a specific location in their own essay</td><td>Answers with a specific location</td><td>Answers and says what would change if revised</td></tr><tr><td>D Text</td><td>50</td><td>“Not yet” on the course rubric (argument, evidence, structure, expression)</td><td>“Meets” on the same rubric</td><td>“Excellent” on the same rubric</td></tr><tr><td>E Records submitted</td><td>10</td><td>Missing</td><td>Submitted (completion)</td><td>—</td></tr></table></div>
+      <p class="tfoot">Because the text itself is the learning goal, this example raises D to 50 points. You can use your existing writing rubric for D as is (example weights).</p>
+      <ul><li><b>Points per level</b>: fix them as whole numbers in advance (A 0, 5, 10; B 0, 8, 15; C: score each of the three questions 0, 1 or 2 and convert the sum (0–6) to 15 points (×15/6; rounded, 0, 3, 5, 8, 10, 13 or 15); D 0, 25, 50, or your rubric's score converted to 50; E 0, 10).</li><li><b>Counting C per assignment</b>: score C only for assignments with a defense; for the others, rescale A, B, D and E (85 points) to 100 (×100/85).</li><li><b>Counting C once a term</b>: with several essays, students defend different essays, so the weights can differ; it is simpler to grade every essay on A, B, D and E rescaled to 100, and to count C once in the term grade from the one defense each student had. For example, take 5% from the term weight of all essay assignments and give it to C.</li></ul>
+    <h3>8. Time needed (calculation example)</h3>
+      <ul><li>Everyone once a term: 30 students × 6 minutes = about 3 hours. If added to writing conferences, the extra time is less than that.</li><li>Reading change records (B) and AI use notes (E): 30 students × about 3 minutes = about 1 hour 30 minutes per assignment. If that is too much, read closely only those of students defending that assignment and check only that the others submitted.</li><li>For the other assignments, peer pairs can partly replace defenses: in 15 minutes of class, partners ask each other questions 1 and 3 and hand in their answers.</li></ul>
+    <h3>9. Obstacles and cautions</h3>
+      <ul><li><b>Written answers can also be written with AI</b>: when you allow written answers for students less comfortable speaking or for international students, we suggest having them written in class. Extra time can be offered as well.</li><li><b>Grading the process is not this issue's idea alone</b>: GitHub Education's materials for non-CS courses also say “Process over product,” though as training material for the company's own AI tool they carry a conflict of interest<sup class="fn"><a href="#cn13">[13]</a></sup>.</li><li><b>Do not judge by AI-detector results alone</b>: detector results are reference material only, and because student writing can be personal information, there are conditions on uploading it to external detection tools (item 8 of the web edition).</li><li><b>Scope of the evidence</b>: this issue centered on policy and instruction files published in course repositories and on research in software courses, so recommendations from writing educators and writing programs' AI policies were not covered as evidence. Applying this to writing is this issue's proposal, carrying over that structure; materials on writing courses are a candidate for the next issue's research.</li></ul>
+    <h3>10. Working with CTL</h3>
+      <p>We can work with you on choosing a category and wording for your course, moving rubric weights, and scheduling defenses. Please write to ctl@dgist.ac.kr.</p>
+    <p class="last">The more we ask for records, the more records can become a performance. So we suggest checking understanding through the student's explanation rather than the record. Misconduct is decided separately, through the instructor's confirmation procedure.</p>
+  </section>
+
+  <section class="ccard" id="card-problem">
+    <div class="chead"><span class="cbadge">This whole card is this issue's proposal · effect not tested</span><h2>Problem set and calculation</h2><p class="who">Undergraduate major, 40 students · weekly problem sets + midterm and final</p></div>
+    <div class="glance"><p class="gt">At a glance</p><p><b>Fits</b> · Major courses graded by weekly problem sets and a midterm and final</p><p><b>Use right away</b> · The completed policy field in section 8 (paste as is), the three defense questions in section 6, the rubric in section 7</p><p><b>Time needed (calculation example)</b> · 40 students, 5 assignments: drawing only students who have not yet explained, about 4 hours a term; with the mixed drawing in the section 8 example, about 6 hours a term</p><p><b>Strength of evidence</b> · This survey found no evidence for this course type. Only one statistics instructor's case of oral explanations in exams (material from before ChatGPT was released) and the example document in a mathematics professor's badge repository are included for reference.</p></div>
+    <h3>1. Typical course</h3>
+      <p>A major course with weekly problem sets and exams. This survey found no evidence for this course type.</p>
+    <h3>2. Category and wording</h3>
+      <p>You can set the course category to “Limited use” and state the permitted scope for each assignment. For example, hints for finding errors only for practice problems, and no AI for graded problem sets. This is because the guidelines' “Prohibited” is a category for the whole course. An example problem set in a mathematics instructor's badge repository labels each problem separately, even within one problem set<sup class="fn"><a href="#cn2">[2]</a></sup>.</p>
+      <p class="basis">Guideline clauses: “Prohibited” is a category for the whole course — instructor guideline 1.1.1</p>
+    <h3>3. Limits on AI — options</h3>
+      <ul><li>(a) No AI for graded problem sets; hints for finding errors only for practice problems (course category: “Limited use”).</li><li>(b) Problem sets under Limited use: students may get explanations of concepts but not solutions or answers.</li><li>(c) Permitted with a defense: AI may be used, but students explain one randomly chosen problem aloud.</li></ul>
+    <h3>4. What students write first, and how to verify it</h3>
+      <p>For each problem, students write a <b>one-line solution approach</b> (which principle or equation). From most to least reliable:</p>
+      <ol><li>Hand out the problem set in class and have students write a one-line approach for each problem in the last 5 minutes of class (most reliable).</li><li>Writing it on the first page of the problem set does not prove when it was written (it can be written at home alongside an AI solution). Use it together with a defense.</li></ol>
+    <h3>5. Record form</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Problem</th><th scope="col">Approach (first)</th><th scope="col">Where stuck</th><th scope="col">Help (AI, materials, peers)</th><th scope="col">What I checked</th></tr><tr><td>3</td><td>Energy conservation, no friction</td><td>Forgot rotational kinetic energy</td><td>Textbook example</td><td>Checked the answer by units and the limit (no friction)</td></tr></table></div>
+      <p class="tfoot">The row is an example of the form.</p>
+    <h3>6. Defense (oral check) — three questions</h3>
+      <ol><li>“Which principle did this solution use, and under what conditions does it apply?”</li><li>“If one condition changed (e.g., with friction), which line would change?”</li><li>“How did you check that the answer is right? (units, limits, magnitude)”</li></ol>
+      <p>One statistics instructor published a question bank before the exam, had students explain a randomly chosen question in the exam, and used follow-up questions to probe depth. The instructor used a 0–4 holistic rubric; the material dates from 2020–2021, before ChatGPT was released (Nov. 30, 2022)<sup class="fn"><a href="#cn14">[14]</a></sup>.</p>
+    <h3>7. Short rubric and course weights (example weights)</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Item</th><th scope="col">Points</th><th scope="col">How to check</th></tr><tr><td>A Solution approach</td><td>10</td><td>One line per problem (completion: full points for submitting)</td></tr><tr><td>B Change record</td><td>10</td><td>10 if every problem has at least one line on where the student departed from the first approach and why (if unchanged, how the answer was checked: units, limits, substitution), 5 if only some problems do, 0 if none</td></tr><tr><td>D Solution and answer</td><td>70</td><td>Your current grading criteria</td></tr><tr><td>E Records submitted</td><td>10</td><td>AI use note (completion). Students who did not use AI get 10 by writing “none”</td></tr><tr><td>C Defense (oral check)</td><td>pass/redo</td><td>Drawn students only. A check, not a score (for redo, see below the table)</td></tr></table></div>
+      <p class="tfoot">“Completion” means full points for submitting; the content is not graded. C is a check, not a score, so it comes last in the table (example weights).</p>
+      <ul><li><b>Example course weights</b>: assignments 30% (5 assignments, 6% each), midterm 30%, final 40%. Grade each assignment with this table and convert it to 6%.</li><li><b>When C is redo</b>: give another chance to explain; if the solution and the explanation still do not match, do not change the score directly; pass it to the instructor of record for a confirmation step such as a meeting or written statement before anything affects the grade (instructor guideline 1.2.3). This keeps a path to lost points from opening only for students who happen to be drawn.</li><li><b>When you hold the meeting yourself, without a TA</b>: if the meeting confirms the work is the student's own, the score stays as it is; if it is not confirmed and you judge it to be misconduct, the case goes to the procedures under this course's policy and the university's academic and disciplinary regulations (the instructor of record decides and handles the grade).</li><li><b>To put explanation skill into the grade</b>: you can add one question from section 6 as a written item in the midterm and final.</li></ul>
+    <h3>8. A completed example — the AI policy field of a hypothetical syllabus</h3>
+      <p>This is the policy field of a hypothetical course (third-year major, 40 students, 5 assignments) filled in completely: the [ ] fields of the “Limited use” statement are filled, and the common closing, grading and the notice of defenses (oral checks) are added. This example takes option (b) in section 3 (problem sets under Limited use too). “Chat AI” in the example means general conversational AI services such as ChatGPT, Claude or Gemini; once university-provided tools are decided, you can write their names instead.</p>
+      <p><b>If you take (a)</b>: replace the first sentence with “Students do not use AI tools on graded problem sets. On practice problems, they may use chat AI only for hints on finding errors.” Either way, the course category is “Limited use.”</p>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">[Scope of AI use] In assignments for this course, students may use chat AI only in a teaching-assistant role, such as explaining concepts and hints for finding errors, and may not have it write solutions or answers. Students who use AI state the purpose, the reason and the part used in an “AI use note” at the end of the assignment, and cite the AI tool and the textbooks and materials they consulted in APA style. Grading is based on work students produce themselves and on their spoken explanations. AI tools may not be used in exams or defenses (students who need assistive technology, e.g. for a disability, arrange it in advance). Do not enter personal information, other students' submissions or non-public course materials into AI tools. Violations are handled under this course's policy and the university's academic and disciplinary regulations. Spell checkers and translators may be used.
+[Grading] Assignments 30% (5), midterm 30%, final 40%. Each assignment is graded on the solution approach (10), the change record (10), the solution and answer (70) and submission of the AI use note (10). The solution approach is written, one line per problem, in the last 5 minutes of the class in which the problem set is handed out. Students who did not use AI write “none” in the AI use note.
+[Defense (oral check)] For each assignment, some randomly selected students explain the solution to one problem aloud for 5 minutes. Half are drawn from students who have not yet explained and half from all students, so that everyone does so at least once a term. The selection method is announced in the first week. Students whose explanation falls short get another chance; if the solution and the explanation still do not match after that, the score is not changed directly, and the instructor of record checks through a meeting or written statement. The defense is a learning check.</div><button type="button" class="cbtn">Copy</button></div>
+    <h3>9. Time needed (calculation example)</h3>
+      <ul><li><b>Drawing only students who have not yet explained</b>: the least time-consuming option is to draw only students who have not yet explained. With 40 students and 5 assignments that is 8 per assignment, 8 × 6 minutes = about 50 minutes a round and about 4 hours a term (with 50 students, 10 per assignment, about 1 hour a round and about 5 hours a term), and everyone explains once.</li><li><b>The cost</b>: students who have explained are never drawn again, so the reckoning “I've done it once, so I'm safe now” appears. To prevent this, the worked example in section 8 and section 1 of the common card use mixed drawing (half from students who have not yet explained, half from everyone).</li><li><b>Numbers and time for mixed drawing</b>: having all 40 students explain at least once in 5 assignments takes about 12 students per assignment (6 + 6). All 12 are new in the first assignment and 6 not-yet-drawn students join in each of the other four, so 12 + 6 × 4 = 36 are guaranteed; the remaining 4 or so come from first-timers among those drawn from everyone. If anyone remains for the last assignment, include them all. Each round takes 12 × 6 minutes = about 1 hour 10 minutes, about 6 hours a term (assuming 5 minutes per student plus 1 minute changeover).</li><li><b>With 50 students</b>: draw 15 per assignment (8 + 7): about 1 hour 30 minutes each time and about 7 hours 30 minutes a term; without a TA, you can split it over two office hours.</li><li><b>If you choose the less time-consuming option</b>: change two places together — the second sentence of the [Defense (oral check)] in section 8 becomes “Students are drawn from those who have not yet explained, so that everyone does so once a term.”, and the “who is drawn” parenthesis in section 1 of the common card you hand to TAs becomes “at random from students who have not yet explained; for team assignments, at least one per team.” The common card for this course then differs from other courses, so tell your TAs it is for this course.</li></ul>
+    <h3>10. Obstacles and working with CTL</h3>
+      <ul><li>This survey found no evidence for this course type. If AI can finish the assignments, slightly raising the weight of supervised exams or in-class written items may be the cheapest response, so we suggest deciding assignment weights together with the weight of supervised exams.</li><li>This issue could not check what the syllabus field for the policy is called on screen. The guidelines recommend the field for learning ethics or course policy.</li><li>We can work with you on choosing a category and wording for your course, moving rubric weights, and scheduling defenses. Please write to ctl@dgist.ac.kr.</li></ul>
+    <p class="last">The more we ask for records, the more records can become a performance. So we suggest checking understanding through the student's explanation rather than the record. Misconduct is decided separately, through the instructor's confirmation procedure.</p>
+  </section>
+
+  <section class="ccard" id="card-research">
+    <div class="chead"><span class="cbadge">This whole card is this issue's proposal · effect not tested</span><h2>Research code</h2><p class="who">Graduate lab · shared repositories</p></div>
+    <div class="glance"><p class="gt">At a glance</p><p><b>Fits</b> · Shared repositories in graduate labs, where trust in the research record matters more than grades</p><p><b>Use right away</b> · An author line in every commit, a protection rule on the default branch, a commit hash noted with each paper figure</p><p><b>Strength of evidence</b> · Research activities are outside the scope of the DGIST guidelines. This card carries over public GitHub and DataLad documents and course instruction files.</p></div>
+    <h3>1. Typical setting</h3>
+      <p>What is at stake is not a grade but trust in the research record. Research activities are outside the scope of the DGIST guidelines and follow the university's research-ethics regulations.</p>
+    <h3>2. What you can try (this issue's proposal)</h3>
+      <ul><li>Add an author line (Agent: …) to every commit in shared repositories and ban history rewriting.</li><li>Turn on a protection rule for the default branch. For private repositories this requires GitHub Team or higher, and verified teachers can use Team free of charge through GitHub Education<sup class="fn"><a href="#cn8">[8]</a></sup>.</li><li>Noting with each paper figure the commit hash of the code that produced it makes it easier to check whether the same result can be reproduced. There are also tools that record which command and input produced a graph (e.g., datalad run)<sup class="fn"><a href="#cn10">[10]</a></sup>.</li><li>You can put an AGENTS.md in the lab repository listing the rules the agent should follow. In Korea, too, the teaching repository of one KAIST lab uses such a file for a course<sup class="fn"><a href="#cn1">[1]</a></sup>. Instruction files are not guaranteed to be followed (item 7), so having a student explain one change at the lab meeting is the actual check.</li></ul>
+    <h3>3. Caution</h3>
+      <p>Entering unpublished research data into external AI services is governed by the university's research-ethics and security regulations and your lab's policy.</p>
+    <p class="last">The more we ask for records, the more records can become a performance. So we suggest checking understanding through the student's explanation rather than the record. Misconduct is decided separately, through the instructor's confirmation procedure.</p>
+  </section>
+
+  <section class="ccard" id="card-common">
+    <div class="chead"><h2>Common card — defense script for TAs and first steps</h2><p class="who">Every course · you can hand this to TAs as is</p></div>
+    <div class="glance"><p class="gt">At a glance</p><p><b>Who uses it</b> · TAs who run defenses (the same applies if you run them yourself)</p><p><b>Use right away</b> · Opening words in section 2, what to say in section 4 when a student cannot explain, the record form in section 5</p><p><b>Time needed (calculation example)</b> · 5 minutes per student (changeover time is included in each course card's time estimate)</p></div>
+    <h3>1. What to announce in the first week</h3>
+      <ul><li>The defense is a learning check, not an academic-misconduct procedure.</li><li>Who is drawn (for each assignment, half at random from students who have not yet explained and the other half from all students, including those who already have — students who have explained must be able to be drawn again, so that no one reckons “I've done mine, so I'm safe now”; to let everyone explain at least once in the remaining assignments, raise the first half's share later in the term; for team assignments, at least one per team), what is asked (section 6 of each course card), and what counts (content, not fluency).</li><li>No AI or laptop; notes are allowed. Students with disability or language needs can use written answers, extra time or assistive technology.</li></ul>
+    <h3>2. Opening words</h3>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">These 5 minutes are not an exam; they are a check that you understand your assignment. You may look at your notes, and if you get stuck, you will have another chance to explain.</div><button type="button" class="cbtn">Copy</button></div>
+    <h3>3. Order</h3>
+      <ol><li>Ask questions 1 → 2 → 3 from the course card. Where students can choose, let them choose.</li><li>If a student is stuck, ask only one narrower question (e.g., “What if you changed just one number in that criterion?”).</li><li>Fill in the record form below on the spot.</li></ol>
+    <h3>4. What to say when a student cannot explain</h3>
+      <div class="copybox"><div class="lbl">Ready-to-copy text</div><div class="txt">That's all right. You can explain this part again by [next week's day], or answer in writing during class.</div><button type="button" class="cbtn">Copy</button></div>
+      <p>Do not say “misconduct” or “you didn't do this yourself” on the spot. That judgment is not the TA's.</p>
+    <h3>5. Record form</h3>
+      <div class="tablewrap"><table class="ctab"><tr><th scope="col">Date</th><th scope="col">Student</th><th scope="col">Question</th><th scope="col">Gist of answer</th><th scope="col">Result</th><th scope="col">Next step</th></tr><tr><td></td><td></td><td>1·2·3</td><td></td><td>pass / redo</td><td>re-explain date / none</td></tr></table></div>
+      <p class="tfoot">A blank form. You can print it.</p>
+      <p><b>Pass</b> = answers at least two of the three questions with specific places in the student's own work (file, paragraph, data point, line of the solution) or with inputs. Scored 0, 1 or 2 per question, this is the same as “at least two questions scoring 1 or more.” Anything else is <b>redo</b>. On redo, give another chance to explain; if the explanation and the record still do not match, the TA does not change the score but passes the case to the instructor of record as in section 6. This keeps a path to lost points from opening only for students who happen to be drawn.</p>
+    <h3>6. When to pass the case to the instructor</h3>
+      <p>If the explanation and the record still do not match after another chance, or if authorship itself is in doubt, do not handle it through points; pass it to the instructor of record. It moves to a confirmation step such as a meeting or written statement before anything affects the grade (instructor guideline 1.2.3); the instructor of record decides, and TAs organize the material.</p>
+    <h3>7. Calibrating among TAs</h3>
+      <p>Have every TA grade the same five submissions independently in the first assignment and agree on the cells where they differed before grading begins; afterwards, have two people grade a share independently to check agreement. In courses where the topic changes every week, recalibrate with the same 3 submissions in the week the topic changes, and if that is a burden, reduce it to 1 after the first two weeks (this issue's proposal).</p>
+    <h3>8. If you need to restrict AI access during exams</h3>
+      <p>If AI services need to be restricted during an exam, consult the Information Security Team and other offices well in advance, after the exam schedule is set. Personal devices and mobile networks cannot be fully controlled by access restrictions alone, so combine them with exam supervision and device rules.</p>
+      <p class="basis">Guideline clauses: Consulting on restricting AI access during exams — guidelines Chapter 04, section C</p>
+    <h3>9. Three first steps</h3>
+      <ol><li>Choose one category by the learning goal. If the goal is for students to build a skill themselves, choose “Prohibited” or “Limited use”; if it is directing and checking AI, choose “Permitted.”</li><li>Paste the chosen statement into your syllabus and fill in the [ ] fields. If you plan to hold defenses, you can add a notice such as “For each assignment, some randomly selected students will explain their work aloud for 5 minutes.”</li><li>Try your card's short rubric on the first assignment only, and decide afterwards whether to continue.</li></ol>
+    <h3>10. Working with CTL</h3>
+      <p>We can work with you on choosing a category and wording for your course, moving rubric weights, and scheduling defenses. Please write to ctl@dgist.ac.kr.</p>
+    <p class="last">The more we ask for records, the more records can become a performance. So we suggest checking understanding through the student's explanation rather than the record. Misconduct is decided separately, through the instructor's confirmation procedure.</p>
+  </section>
+
+  <div class="glossary"><h3>Terms (all courses)</h3><dl><dt>Defense (oral check)</dt><dd>an oral check of about 5 minutes in which the student explains the submission aloud; unlike a thesis defense, it only asks whether the student understands. This issue calls it a “defense” for short; in a syllabus students will read, we suggest writing “defense (oral check)”</dd><dt>Agent vs. chatbot</dt><dd>a chatbot (a chat-window AI) returns answers as text; an agent (Claude Code and the like) edits files and runs commands itself and carries an assignment through to the end</dd><dt>Specification</dt><dd>a document the student writes first, telling an AI agent what to build and how to check it; in other courses this place is taken by the pre-lab report, the essay thesis and outline, or the solution approach for a problem</dd><dt>Acceptance criterion</dt><dd>a concrete condition for judging whether a result is correct (e.g., “an empty input produces an error message”; in a lab, the decision criterion)</dd><dt>Change record</dt><dd>what the student changed in the AI output or in their own draft, and why (rubric B)</dd><dt>AI use note</dt><dd>a section at the end of an assignment stating the tool, the stage and what was changed (rubric E)</dd></dl></div>
+
+  <div class="sechead" id="cnotes">Notes and sources · References</div>
+  <p class="src">Bracketed numbers in the cards refer to this list. They are numbered separately from the basis notes in the Issue 7 article.</p>
+  <ol class="cnotes">
+    <li id="cn1"><span class="bdg o">[Open Resource]</span> Course AGENTS.md files — <a href="https://github.com/prosyslab-classroom/cs520-theory-of-programming-languages/blob/f34c9811f88ef224f6a478dae12a57460d2c8633/AGENTS.md">KAIST CS520</a> (commit f34c981, Sep. 7, 2026, bans “Write any code or pseudocode”), University of Toronto Scarborough CSCC69 (c5cc53d), University of Washington huskymaps (80256a1, MIT, allows “small code examples (<span class="nw">2-5</span> lines)”), Charles University NPFL129 (824a898, CC-BY-SA-4.0, states it modifies the CS336 file) / files without a license are only quoted / accessed Nov. 30, 2026</li>
+    <li id="cn2"><span class="bdg o">[Open Resource]</span> Nicholas S. Moore (West Texas A&amp;M University, mathematics), <a href="https://github.com/nsmoore57/ai-course-policy-badges/tree/369ce50748589b86feb6434bbf334de5c9e4d27c">ai-course-policy-badges</a> (commit 369ce50, Sep. 7, 2026) — badges AI Not Permitted / AI Debugging Only / AI Permitted with Disclosure attached to each assignment or problem; the per-problem badges are in the repository's example document (examples/example-problem-document), not a record of an actual course / not a one-to-one match with the guideline categories / accessed Nov. 30, 2026</li>
+    <li id="cn3"><span class="bdg o">[Open Resource]</span> GitHub REST API <a href="https://docs.github.com/en/rest/repos/repos#list-repository-activities">“List repository activities”</a> (records pushes, force pushes and branch changes with commits, users and times); git documentation, git-commit --date (authors can change the commit date) / accessed Nov. 30, 2026 / not included: retention period of the activity record not confirmed</li>
+    <li id="cn4"><span class="bdg o">[Open Resource]</span> <a href="https://github.com/foundation50/classroom50/tree/7c1a541e6b85253709e6eaa45c742da8e0ee1746">foundation50/classroom50</a> wiki, Course-Lifecycle-and-End-of-Term, FAQ and Managing-Actions-Cost (commit 7c1a541, Nov. 16, 2026, GPL-3.0) — a due date only labels submissions late; Close submission sets every student repository to read-only; no LTI/LMS grade passback; organization needs GitHub Team or higher; Team plan includes 3,000 Actions minutes a month and each run bills at least 2 minutes; FAQ “gh teacher download clones every submission repository and also writes a scores.csv” / accessed Nov. 30, 2026</li>
+    <li id="cn5"><span class="bdg p">[Preprint]</span> Pinto et al., <a href="https://arxiv.org/abs/2611.21501">arXiv:2611.21501v1</a> IV-B RQ2.1 — of 277 specifications, 3 (1%) came in commits declared as handwritten (Agent: none) / accessed Nov. 27, 2026</li>
+    <li id="cn6"><span class="bdg o">[Open Resource]</span> Linux kernel <a href="https://github.com/torvalds/linux/commit/1e035297ffdadf2184c3c773b8c098e372324aaf">commit 1e03529</a> “docs: remove Assisted-by references” (Oct. 14, 2026), commit message — the Assisted-by tag appeared on only about 10% of 18,533 non-merge commits in the 7.3 cycle (through -rc7), and “its absence says nothing about how a patch was made” / the 10% figure relays a maintainers' discussion (original count not consulted) / accessed Nov. 30, 2026</li>
+    <li id="cn7"><span class="bdg o">[Open Resource]</span> GitHub Community announcement <a href="https://github.com/orgs/community/discussions/205975">“Thank you for being part of the GitHub Classroom journey”</a> (Aug. 27, 2026) and GitHub Docs “Manage coursework with GitHub Classroom” — retired Aug. 28, 2026; alternatives Codio (commercial) and Classroom 50 (open source); final deletion of Classroom data Sep. 4, 2026 (source: GitHub Education teacher-toolbox <a href="https://github.com/github-education-resources/teacher-toolbox/blob/a93a98d94c0ea8dbf1b126558ecb2b54631f39fd/admin/classroom-transition.md">“classroom-transition.md”</a>, commit a93a98d, MIT) / accessed Nov. 30, 2026</li>
+    <li id="cn8"><span class="bdg o">[Open Resource]</span> GitHub Docs <a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">“About protected branches”</a> and “About rulesets”, “Who can use this feature?” (private repositories: Pro, Team, Enterprise); “About GitHub Education for teachers” (free GitHub Team for verified teachers) / accessed Nov. 30, 2026</li>
+    <li id="cn9"><span class="bdg o">[Open Resource]</span> University of Michigan EECS 498 Applied Agentic Software Engineering (Fall 2026) <a href="https://eecs498-aase.github.io/syllabus.html">syllabus</a> — “AI use is required in this course”; design document and review ledger committed before implementation; “There is no per-student oral defense in this offering” / accessed Nov. 30, 2026</li>
+    <li id="cn10"><span class="bdg o">[Open Resource]</span> DataLad Handbook <a href="https://github.com/datalad-handbook/book/blob/b30e25e12429a728bfaecf973107b0dbf08688d5/docs/basics/101-108-run.rst">“datalad run”</a> (commit b30e25e, Jul. 16, 2026, CC-BY-SA-4.0) — records which command, script and input produced a file, and reruns to check / accessed Nov. 30, 2026</li>
+    <li id="cn11"><span class="bdg o">[Open Resource]</span> Joseph Reagle, <a href="https://reagle.org/joseph/pelican/2025/reviewing-students-version-histories-for-ai.html">“Reviewing students' version histories for AI”</a> (Dec. 12, 2025, personal blog, teaching at Northeastern University) — version-history links required; 10–20% of students omitted them; AI use at the outline stage hard to police / one instructor's experience, a case rather than evidence / accessed Nov. 30, 2026</li>
+    <li id="cn12"><span class="bdg o">[Open Resource]</span> Kent State University Center for Teaching and Learning <a href="https://www.kent.edu/ctl/gai-use-disclosure">“GAI Use Disclosure”</a> — fields for tool name, version, how it was used and the human's review role / no update date shown; quoted only / accessed Nov. 30, 2026</li>
+    <li id="cn13"><span class="bdg o">[Open Resource]</span> GitHub Education teacher-toolbox <a href="https://github.com/github-education-resources/teacher-toolbox/blob/a93a98d94c0ea8dbf1b126558ecb2b54631f39fd/ai-education/copilot-non-cs-courses.md">“copilot-non-cs-courses.md”</a> (commit a93a98d, Nov. 2, 2026, MIT) — “Process over product”, AI use statement / training material for the company's own tool, so a conflict of interest / accessed Nov. 30, 2026</li>
+    <li id="cn14"><span class="bdg o">[Open Resource]</span> Allison Theobold (California Polytechnic State University, statistics), <a href="https://github.com/atheobold/oral-exams-uscots/tree/4f811df6fba321ffd652875da1dd979b95304eb0">oral-exams-uscots</a> (commit 4f811df, 2021) — question bank published in advance, one random question explained, 3–4 follow-up questions per item, 0–4 holistic rubric / predates ChatGPT (Nov. 30, 2022) / accessed Nov. 30, 2026</li>
+  </ol>
+  <p class="backlink"><a href="../">← Vol. 7 full web edition</a></p>
+  <p class="src">Contact: Center for Teaching &amp; Learning +82-53-785-5172 · ctl@dgist.ac.kr</p>
+
+</div>
+</div>
+
+<div class="footer">
+  <b>DGIST CTL AI in Teaching Trend Report · Vol. 1, No. 7 (Dec. 2026) · Course Cards</b><br>
+  This report reflects the independent judgment of DGIST CTL and receives no external sponsorship. Views are those of the original authors and may differ from the official position of DGIST CTL. Please cite the original sources.<br><br>
+  <a href="../../">← Archive</a>
+</div>
+
+<script>
+(function () {
+  var en = document.documentElement.lang === 'en';
+  document.querySelectorAll('.copybox .cbtn').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.parentNode.querySelector('.txt').innerText;
+      var done = function () { var o = b.textContent; b.textContent = en ? 'Copied' : '복사됨'; setTimeout(function () { b.textContent = o; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, function () {});
+      else { var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done(); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
