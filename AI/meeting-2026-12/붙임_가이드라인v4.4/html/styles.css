@@ -1,0 +1,516 @@
+/* DGIST AI 활용 윤리 가이드라인 v3.2 — HTML판 스타일 (인쇄 = A4 PDF, 화면 = 680px 읽기판)
+   v3.2: '보여 주는 지면'(표지·장 표지·한눈에 보기·요점·뒷표지)을 280 C 큰 면 + 문서 고유의 게이지(○ ◐ ●) 모티프로,
+         표·TIP·체크리스트는 면 대신 선과 여백으로. 본문(10.5/18pt 명조)은 v3.1 그대로.
+         근거: frontend-design_upstream(anthropics/skills), typography(Practical Typography 의역본) — 디자인스킬_적용계획_v1.0.md
+   글꼴: 본문 Noto Serif KR(정적 430/600), 제목·상자·표 머리·머리글 Pretendard(정적 300~700) — 모두 로컬 파일 */
+
+@font-face { font-family: "DG Serif"; src: url("assets/fonts/NotoSerifKR-W430.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "DG Serif"; src: url("assets/fonts/NotoSerifKR-W600.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "DG Sans"; src: url("assets/fonts/Pretendard-W300.woff2") format("woff2"); font-weight: 300; font-display: block; }
+@font-face { font-family: "DG Sans"; src: url("assets/fonts/Pretendard-W400.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "DG Sans"; src: url("assets/fonts/Pretendard-W500.woff2") format("woff2"); font-weight: 500; font-display: block; }
+@font-face { font-family: "DG Sans"; src: url("assets/fonts/Pretendard-W600.woff2") format("woff2"); font-weight: 600; font-display: block; }
+@font-face { font-family: "DG Sans"; src: url("assets/fonts/Pretendard-W700.woff2") format("woff2"); font-weight: 700; font-display: block; }
+
+:root {
+  /* DGIST CI 색(근거: dgist.ac.kr CI 시그니처 ui_kor_eng.ai 의 별색 이름 + Pantone 공식 sRGB 환산)
+     PANTONE 280 C = 주색(로고 진청), PANTONE 2985 C = 보조색(로고 하늘색, 연한 바탕으로만), PANTONE 430 C = CI 회색 */
+  --ci-280: #012169;  /* PANTONE 280 C  (CMYK 100 72 0 18) */
+  --ci-2985: #59CBE8; /* PANTONE 2985 C (CMYK 72 0 0 0) — 글자에 쓰지 않음 */
+  --ci-430: #7C878E;  /* PANTONE 430 C  (CMYK 6 0 0 47) — 글자에 쓰지 않음 */
+  --g: var(--ci-280);   /* 주색: 장 번호·제목 번호·표 선·탭·쪽번호·링크 */
+  --gd: #001544;      /* 짙은 주색 */
+  /* v3.3: 큰 남색 면은 모두 280 C(--g) 하나 — 별도 심연 색 없음(See A2 상) */
+  /* 게이지 칠 고정: ○ 빈 원(선) / ◐ 오른쪽 반 / ● 2985 C. 남색 면 위 선·반원 = 틴트40, 흰 면 위 = 280 C */
+  --gauge-full: var(--ci-2985);
+  /* v3.4 하늘색 계열의 뜻 고정: 2985 C = '사용 허용(●)'·'우리 대학 기준' 신호. 학습자 구간 색은 2985 가 아닌 진한 값(흰 바탕 대비 4.86:1) */
+  --learner: #0072CE;
+  --ours-bg: #EEFAFD;  /* 2985 C 10% */
+  --sp1: #F2F4F8; --sp2: #E6EAF2; --sp3: #E3F4FB;  /* 스펙트럼 열 바탕: 금지 → 허용으로 짙어짐 */
+  /* 280 C 틴트(흰색과 섞음, make_assets.py tint() 로 계산해 고정) */
+  --t80: #344D87; --t40: #99A6C3; --t12: #E1E4ED; --t5: #F2F4F8;
+  --ink: #1B1F27;     /* 글자 */
+  --sub: #474D57;     /* 보조 글자 */
+  --gray: #69707A;    /* 흰 바탕 회색 글자 */
+  --gray-on: #555C66; /* 상자 바탕 위 회색 글자 */
+  --note: #5A616B;    /* ※ 주석 */
+  --box: #EEF2F9;     /* 상자 바탕(주색 5%) */
+  --th: #E1E8F4;      /* 표 머리 바탕 */
+  --line: #B6C1D4;    /* 선 */
+  --hair: #D5DCE8;    /* 가는 선 */
+  --mark: #7FD3EA;    /* 의무 강조 밑줄 띠(2985 C 50%) — v3.5 연하늘 상자 위에서도 구분되게 진하게 */
+  --on-g: #FFFFFF;    /* 주색 바탕 위 글자 */
+  --paper: #FFFFFF;
+  --sans: "DG Sans", sans-serif;
+  --serif: "DG Serif", serif;
+}
+
+html { font-synthesis: none; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+* { box-sizing: border-box; word-break: keep-all; overflow-wrap: break-word; line-break: strict; hyphens: none; }
+body {
+  margin: 0; background: var(--on-g); color: var(--ink);
+  font-family: var(--serif); font-weight: 400; font-size: 10.5pt; line-height: 18pt;
+  letter-spacing: -0.01em; font-kerning: normal;
+}
+.nw { white-space: nowrap; }
+a { color: inherit; text-decoration: none; }
+/* 링크: 색 + 점선 밑줄(WCAG 1.4.1, 색 외 구분) */
+a.xref, a.url { text-decoration-line: underline; text-decoration-style: dotted; text-decoration-thickness: .5pt; text-underline-offset: .2em; text-decoration-color: var(--g); }
+a.xref { color: var(--g); }
+a.url { color: var(--g); word-break: break-all; overflow-wrap: anywhere; letter-spacing: 0; }
+
+p { margin: 0 0 4.5pt; text-align: justify; text-wrap: pretty; orphans: 2; widows: 2; }
+p, li, td, dd { text-justify: inter-word; }   /* v3.4 See B3 M2 */
+/* 의무 강조: 형광펜식 연한 바탕 + 명조 600 (색만으로 구분하지 않음) */
+em.must {
+  font-style: normal; font-weight: 600; color: var(--ink);
+  /* v3.5: 기준선 아래에만 깔리는 굵은 밑줄 띠(글자 몸통을 지나지 않음 — 취소선 오독 0, 관문 19) */
+  background: none; text-decoration-line: underline; text-decoration-color: var(--mark);
+  text-decoration-thickness: .30em; text-underline-offset: .08em; text-decoration-skip-ink: none;
+}
+/* 「」『』 전각 괄호의 빈 반쪽을 줄임 */
+.cjkp { font-feature-settings: "halt" 1; }
+/* v3.3: 지금 쓰는 Chromium 148 은 한글 문맥에서도 halt 를 적용한다(PDF 글자 원점 실측: 「 가 반각으로 놓임).
+   v3.0~3.2 의 음수 여백(.o)·음수 자간(.c)은 halt 위에 한 번 더 줄여 '(「' 겹침·쉼표 가림·공백 소실을 만들었다(See B2 D1) → 없앤다.
+   build_html 은 문맥 판정 클래스(o=앞이 글자, c=뒤가 글자)를 계속 붙이지만 추가로 줄이지 않는다. 관문 16 이 글리프 윤곽으로 겹침 0 을 확인한다. */
+
+/* ── 제목 ─────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--sans); color: var(--ink); margin: 0; text-align: left; text-wrap: balance;
+  break-after: avoid; break-inside: avoid; letter-spacing: -0.02em;
+}
+h1 .no, h2 .no, h3 .no, h4 .no, h5 .no, h6 .no { color: var(--g); }
+.pg-ch03na h2 .no, .pg-ch03na h3 .no, .pg-ch03na h4 .no, .pg-ch03na h5 .no { color: var(--learner); }
+.pg-ch03na h2::before { content: ""; display: block; width: 14mm; height: 2pt; background: var(--learner); margin-bottom: 7pt; }
+
+/* A2 장 표지: 쪽 위 128mm(43%)를 280 C 면으로. 면·게이지 원은 배경(SVG path), 장 번호·제목 글자는 흐름 안 */
+h1.ch {
+  display: block; box-sizing: border-box; height: 128mm; margin: 0; padding: 44mm 22mm 0 25mm;
+  background: var(--g) no-repeat 0 0 / 210mm 128mm; color: var(--on-g);
+}
+/* v3.4: 장 표지의 세 원은 뺀다(장식 반복 제거, 매니저 기본값 — 사용자 결정 대기). 큰 장 번호 + 미니 목차만 */
+h1.ch .chno {
+  display: block; font-weight: 300; font-size: 160pt; line-height: 128pt; color: var(--on-g);
+  letter-spacing: -0.045em; margin-left: -2.2mm; font-variant-numeric: tabular-nums;
+}
+h1.ch .chtitle {
+  display: block; font-weight: 700; font-size: 30pt; line-height: 38pt; letter-spacing: -0.03em; color: var(--on-g); margin-top: 3mm;
+}
+/* 면 위 한 점 강조 = 2985 C 짧은 선(쪽당 1곳) */
+h1.ch .chtitle::after { content: ""; display: block; width: 18mm; height: 2pt; background: var(--t40); margin-top: 6mm; }
+h1.front-h {
+  display: block; font-weight: 700; font-size: 26pt; line-height: 32pt; letter-spacing: -0.03em;
+}
+h1.front-h::after {
+  content: ""; display: block; width: 24mm; height: 2pt; background: var(--g); margin-top: 11pt;
+}
+.opener .ch-intro, .opener nav.chnav, .opener .keypoints { margin-left: 25mm; margin-right: 22mm; }
+.opener nav.chnav { padding: 0; border: 0; margin-bottom: 12pt; font-size: 10pt; line-height: 15pt; }
+.opener nav.chnav a { display: flex; align-items: baseline; margin: 0; padding: 5pt 0 4pt; border-bottom: .5pt solid var(--t40); color: var(--ink); }
+.opener nav.chnav a:first-child { border-top: 1pt solid var(--g); }
+.opener nav.chnav .no { flex: 0 0 9mm; }
+.opener nav.chnav .pg { margin-left: auto; padding-left: 6mm; font-weight: 500; font-size: 9pt; color: var(--g); font-variant-numeric: tabular-nums; }
+.opener nav.chnav.same .pg { color: var(--gray); font-weight: 400; }
+.opener h1.ch + * { margin-top: 15mm; }
+h1.front-h { padding-top: 6mm; margin-bottom: 18pt; }
+
+h2 { font-weight: 700; font-size: 16pt; line-height: 22pt; margin: 27pt 0 9pt; }
+h2 .no { margin-right: .3em; }
+h3 { margin-left: -11mm !important; font-weight: 700; font-size: 13pt; line-height: 18pt; margin: 18pt 0 6pt; }
+h3.app { margin-left: 0 !important; }
+h3.app .no { width: auto !important; margin-right: .35em !important; text-align: left !important; }
+h3 .no { display: inline-block; width: 8mm; margin-right: 3mm; text-align: right; font-variant-numeric: tabular-nums; }
+h4 { font-weight: 700; font-size: 11.5pt; line-height: 16pt; margin: 13.5pt 0 4.5pt; }
+h4 .no { margin-right: .35em; font-variant-numeric: tabular-nums; }
+h5 { font-weight: 600; font-size: 10.5pt; line-height: 15pt; margin: 12pt 0 4pt; }
+h5 .no { font-weight: 400; margin-right: .35em; font-variant-numeric: tabular-nums; }
+h6 { font-weight: 600; font-size: 10.5pt; line-height: 15pt; margin: 9pt 0 3pt; color: var(--sub); }
+h6 .no { margin-right: .3em; }
+/* 바로 이어지는 제목 사이 간격 줄이기 */
+h2 + h3, h3 + h4, h4 + h5, h5 + h6 { margin-top: 6pt; }
+h1 + h2 { margin-top: 6pt; }
+
+/* ── 목록(기호는 글자가 아닌 도형) ─────────────────── */
+ul, ol { list-style: none; margin: 0 0 4.5pt; padding: 0; }
+li { text-align: justify; text-wrap: pretty; orphans: 2; widows: 2; }
+ul.l1 > li { padding-left: 12pt; margin-bottom: 2.5pt; }
+ul.l2 { margin: 2pt 0 2pt; }
+ul.l2 > li { padding-left: 11pt; margin-bottom: 1.5pt; }
+ul.l3 > li { padding-left: 10pt; }
+ul > li::before { content: ""; display: inline-block; }
+ul.l1 > li::before { width: 3.8pt; height: 3.8pt; border-radius: 50%; background: var(--g); margin-left: -9.5pt; margin-right: 5.7pt; vertical-align: .2em; }
+ul.l2 > li::before { width: 5pt; height: 1px; background: var(--sub); margin-left: -9.5pt; margin-right: 4.5pt; vertical-align: .3em; }
+ul.l3 > li::before { width: 3.4pt; height: 3.4pt; border-radius: 50%; border: .8pt solid var(--sub); margin-left: -8.5pt; margin-right: 5.1pt; vertical-align: .2em; }
+li.nomarker::before, li.note::before, li.numhead::before, li.numitem::before { display: none; }
+.keep { break-inside: avoid; }
+li.nomarker { padding-left: 12pt; }
+li.numhead { padding-left: 0 !important; font-family: var(--sans); font-weight: 600; margin-top: 6pt; }
+li.numhead > ul { font-family: var(--serif); font-weight: 400; }
+li.note { padding-left: 0 !important; }
+span.gauge { display: inline-block; width: 9pt; height: 9pt; vertical-align: -1pt; margin-right: 4pt; border: 0; background: no-repeat center / contain url("assets/deco/gauge_light_0.svg"); }
+span.gauge.g2 { background-image: url("assets/deco/gauge_light_1.svg"); }
+span.gauge.g3 { background-image: url("assets/deco/gauge_light_2.svg"); }
+li.numitem { padding-left: 0 !important; margin-bottom: 3pt; }
+li.numitem .cn { font-family: var(--sans); font-weight: 400; font-size: 1.1em; color: var(--g); margin-right: 3pt; }
+p.lead { break-after: avoid; }
+.pb { break-before: page; }
+td { text-wrap: pretty; }
+.glance .gref a { white-space: nowrap; }
+.tbl.plain.cols3 td { text-wrap: balance; }
+td .sub { display: block; font-size: 8.5pt; line-height: 13pt; color: var(--sub); }
+/* v4.3: 04장 마. 영역별 표 — 열 너비 고정, 칸 안 항목(부서·원규·기준)마다 줄을 바꾼다 */
+.tbl.area table { table-layout: fixed; }
+.tbl.area td .ln { display: block; }
+
+/* ── 상자 공통(블록만, flex/grid 금지) ─────────────────── */
+aside, .ours, .principle, .glance li, div.tbl.small, .keypoints, .colophon { break-inside: avoid; }
+/* M1: 긴 TIP 은 항목 사이에서만 넘기되 소제목(①·※)과 그 하위 항목은 한 덩어리 */
+aside.tip.long ul.l1 > li { break-inside: avoid; }
+aside.tip.long { border-left: 2pt solid var(--t40); padding-left: 9pt; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* v3.4 ○◐● 스펙트럼 패널(‘AI 활용 범위’ TIP): 세 열(표 칸), 금지 → 허용으로 바탕이 짙어지고 머리 선이 280 C → 틴트40 → 2985 C */
+.spectrum { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 2.5mm; row-gap: 3mm; margin: 6pt 0 0; }
+.sp-col { padding: 0 8pt 8pt; border-top: 3pt solid var(--g); background: var(--sp1); grid-row: 1; }
+.sp-col.sp1 { grid-column: 1; }
+.sp-col.sp2 { grid-column: 2; border-top-color: var(--t40); background: var(--sp2); }
+.sp-col.sp3 { grid-column: 3; border-top-color: var(--ci-2985); background: var(--sp3); }
+.sp-extra { grid-column: 1 / -1; grid-row: 2; }
+.sp-extra .ours.in-tip { margin: 0; }
+.sp-h { margin: 0 0 5pt; padding-top: 7pt; font-family: var(--sans); font-weight: 700; font-size: 10.5pt; line-height: 15pt; color: var(--g); text-align: left; }
+.sp-col ul.l1 { margin: 0; }
+.sp-col ul.l1 > li { font-size: 9.5pt; line-height: 14.5pt; margin-bottom: 2.5pt; text-align: left; padding-left: 9pt; }
+.sp-col ul.l1 > li::before { width: 4.5pt; height: 1px; border-radius: 0; background: var(--sub); margin-left: -9pt; margin-right: 4.5pt; vertical-align: .3em; }
+aside.spectrum-tip > p:not(.tip-h) { margin-bottom: 2pt; }
+aside.tip.long { break-inside: auto; }
+aside.tip.long li.numhead, aside.tip.long .tip-h, aside.tip.long > p { break-inside: avoid; }
+aside.tip.long .tip-h, aside.tip.long > p { break-after: avoid; }
+
+/* TIP */
+aside.tip {
+  display: block; border: 0; border-top: .75pt solid var(--t40); border-bottom: .5pt solid var(--t40); padding: 9pt 0 7pt;
+  margin: 10pt 0 13pt; font-family: var(--sans); font-size: 9.5pt; line-height: 15pt; letter-spacing: -0.005em;
+}
+aside.tip p, aside.tip li { text-align: left; }
+aside.tip .tip-h { font-weight: 700; margin: 0 0 6pt; color: var(--ink); }
+.lab { font-family: var(--sans); font-weight: 700; color: var(--g); }
+aside.tip .tip-h .lab { display: inline-block; letter-spacing: 0; margin-right: 7pt; font-size: 8pt; line-height: 9pt; padding: 2.5pt 5pt; background: var(--g); color: var(--on-g); vertical-align: .5pt; }
+aside.tip li.numhead { margin-top: 7pt; }
+aside.tip li.numhead:first-child { margin-top: 0; }
+aside.tip li.numhead > ul { font-family: var(--sans); }
+aside.tip ul.l2 { margin: 1pt 0 2pt; }
+
+/* 우리 대학 기준 */
+.ours { border-left: 3pt solid var(--ci-2985); background: var(--ours-bg); padding: 4pt 10pt 4pt 9pt; margin: 7pt 0 9pt; }
+.ours p { margin-bottom: 3pt; }
+p:has(+ .ours), li:has(+ .ours) { break-after: avoid; }   /* v3.6 See A5 P2 */
+.ours p:last-child { margin-bottom: 0; }
+.ours .lab { display: inline-block; font-size: 8pt; line-height: 9pt; padding: 2.5pt 5pt; margin-right: 7pt; letter-spacing: 0; background: var(--g); color: var(--on-g); vertical-align: .5pt; }
+/* B6 게이지 ● 작은 원(280 C) — 2985 C 는 쪽당 1곳 규칙 때문에 보여 주는 지면에만 쓴다 */
+
+.ours.in-tip {
+  padding: 5pt 8pt 5pt 7pt; margin: 7pt 0; font-family: var(--serif); font-size: 9.5pt; line-height: 15pt;
+}
+.ours.in-tip p { text-align: justify; font-size: 9.5pt; line-height: 15pt; }
+
+/* 이 장의 요점 */
+.keypoints {
+  display: block; background: none; border-top: 2pt solid var(--g); border-bottom: .5pt solid var(--t40);
+  padding: 9pt 0 8pt; margin: 4pt 0 14pt; font-size: 10.5pt; line-height: 18pt;
+}
+.keypoints .kp-h { font-family: var(--sans); font-weight: 700; font-size: 9pt; line-height: 12pt; letter-spacing: 0; color: var(--g); margin: 0 0 7pt; }
+.keypoints ul.l1 > li { margin-bottom: 4pt; }
+
+/* 장 도입·절 안내 */
+.ch-intro p { font-size: 11.5pt; line-height: 19.5pt; color: var(--sub); margin-bottom: 10pt; }
+nav.chnav { display: block; margin: 0 0 14pt; padding: 6pt 0; border-top: .5pt solid var(--hair); border-bottom: .5pt solid var(--hair); font-family: var(--sans); font-size: 9pt; line-height: 13pt; }
+nav.chnav a { display: inline-block; margin-right: 10mm; color: var(--sub); }
+nav.chnav .no { color: var(--g); font-weight: 700; margin-right: 2pt; }
+nav.chnav .pg { color: var(--g); font-weight: 700; margin-left: 6pt; font-variant-numeric: tabular-nums; }
+
+/* 핵심 원칙 카드 */
+.principle { padding: 6pt 0 5pt 16mm; border-top: .5pt solid var(--hair); }
+.principle:last-of-type { border-bottom: .5pt solid var(--hair); }
+.principle .pr-h { margin: 0 0 3pt; font-family: var(--sans); text-align: left; }
+.principle .pr-no { display: inline-block; margin-left: -16mm; width: 16mm; font-weight: 300; font-size: 26pt; line-height: 17pt; color: var(--g); vertical-align: -6pt; }
+.principle .pr-name { font-weight: 700; font-size: 12pt; line-height: 17pt; }
+.principle p { margin: 0; text-align: left; }
+
+/* 한눈에 보기 */
+section.pg-fglance { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10mm; align-items: stretch; }
+section.pg-fglance > h1 { grid-column: 1 / -1; }
+section.glance { display: flex; flex-direction: column; margin: 0; }
+section.glance > ol { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; }
+
+
+section.glance + section.glance .gl-h { color: var(--learner); border-top-color: var(--learner); }
+/* A3 한눈에 보기: 원 없는 큰 번호(Light), 매달린 번호 단 12mm — 02장 원칙 카드와 같은 그리드 */
+.gl-h { font-family: var(--sans); font-weight: 700; font-size: 16pt; line-height: 22pt; color: var(--g); margin: 0 0 2pt; padding: 5pt 0 4pt; border-top: 2pt solid var(--g); border-bottom: .5pt solid var(--t40); text-align: left; letter-spacing: -0.02em; }
+section.glance ol > li { padding: 7pt 0 6.5pt 9mm; border-bottom: .5pt solid var(--t40); }
+section.glance ol > li:last-child { border-bottom: 0; }
+.gno {
+  display: inline-block; margin-left: -9mm; width: 9mm; font-family: var(--sans); font-weight: 300; font-size: 20pt;
+  line-height: 15pt; color: var(--g); vertical-align: -4pt; letter-spacing: -0.02em; font-variant-numeric: tabular-nums;
+}
+.glance .gt { font-size: 9.5pt; line-height: 16pt; margin: 0; text-align: left; }
+section.glance + section.glance .gno { color: var(--learner); }
+.glance a.xref { display: inline-block; font-family: var(--sans); font-size: 8pt; line-height: 10.5pt; padding: 0 2.5pt; margin: 0 1pt; border: .5pt solid var(--t40); border-radius: 1.5pt; text-decoration: none; color: var(--g); white-space: nowrap; }
+.glance .gref { font-family: var(--sans); font-size: 8pt; color: var(--sub); margin-left: 2pt; letter-spacing: 0; }
+.glance .gref a { color: var(--g); }
+
+/* 표 */
+div.tbl { margin: 11pt 0 13pt; }
+.tcap { font-family: var(--sans); font-weight: 700; font-size: 9.5pt; line-height: 13pt; text-align: center; margin: 0 0 5pt; break-after: avoid; }
+table { width: 100%; border-collapse: collapse; border-top: 1pt solid var(--g); border-bottom: 1pt solid var(--g); }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th, td { padding: 5pt 7pt; vertical-align: top; text-align: left; font-size: 9.5pt; line-height: 14.5pt; }
+/* B3 표: 머리 바탕 대신 선(데이터가 장식을 이김), 4행 이상 일반 표만 틴트5 줄무늬 */
+thead th { background: none; color: var(--g); font-family: var(--sans); font-weight: 700; font-size: 9pt; line-height: 13pt; border-bottom: .75pt solid var(--g); }
+.zebra tbody tr:nth-child(even) > * { background: var(--t5); }
+td { font-variant-numeric: tabular-nums; }
+tbody td, tbody th { border-top: .5pt solid var(--hair); }
+tbody th { font-family: var(--sans); font-weight: 600; font-size: 9pt; color: var(--g); }
+td { font-family: var(--serif); }
+col.c-a { width: 40mm; } col.c-b { width: 44mm; }
+col.c-key2 { width: 30mm; }
+col.c-grp { width: 15mm; } col.c-chk { width: 14mm; }
+col.c-key { width: 34mm; }
+table td.cont, table th.cont { border-top: 0; }
+tr.grp-start > * { border-top: .75pt solid var(--line); }
+/* B4 체크리스트: 손으로 체크할 행 높이 9mm, 그룹 사이 1pt 주색 선 */
+.checklist tr.grp-start > * { border-top: 1pt solid var(--g); }
+.checklist tbody td, .checklist tbody th { height: 8mm; padding-top: 4pt; padding-bottom: 3.5pt; }
+/* v3.3 성긴 쪽 회수: 01장 본문을 한 쪽에 — 절 간격·용어 표만 조인다(본문 글자 크기·행간은 그대로) */
+.pg-ch01 > h2:first-child { margin-top: 0; }
+.pg-ch01 h2 { margin-top: 9pt; margin-bottom: 5pt; }
+.pg-ch01 div.tbl { margin: 3pt 0 5pt; }
+.pg-ch01 .tcap { margin-bottom: 3pt; }
+.pg-ch01 div.tbl th, .pg-ch01 div.tbl td { padding-top: 1.5pt; padding-bottom: 1.5pt; font-size: 9pt; line-height: 13.5pt; }
+.pg-ch01 ul.l1 > li { margin-bottom: .5pt; }
+.pg-ch01 p { margin-bottom: 3pt; }
+.checklist thead th:last-child { vertical-align: middle; }
+tbody tr:first-child > * { border-top: 0; }
+th.chk, td.chk, thead th:last-child:is(.chk) { text-align: center; }
+.checklist thead th:last-child { text-align: center; }
+td.chk { padding-top: 3.2pt; padding-bottom: 2pt; }
+.box { font-family: var(--sans); font-size: 12pt; line-height: 14pt; color: var(--g); }
+.form td.empty { height: 20pt; }
+.form td { font-size: 9.5pt; }
+/* v3.7 P5: 일반 표 첫 열 행 머리(th.rh) — 태그만 TH, 모양은 td 와 같게 */
+tbody th.rh { font-family: var(--serif); font-weight: 400; font-size: 9.5pt; color: inherit; font-variant-numeric: tabular-nums; text-wrap: pretty; text-justify: inter-word; }
+.tbl.plain.cols3 th.rh { text-wrap: balance; }
+th.rh .sub { display: block; font-size: 8.5pt; line-height: 13pt; color: var(--sub); }
+/* v3.7 P2: 표 제목 caption(.tcap) — 표 위, 모양은 v3.6 의 p.tcap 그대로 */
+caption.tcap { caption-side: top; }
+/* v3.9: 번호 붙은 표 제목(1.1.·2.3. 등, 부록 2 체크리스트)은 왼쪽 정렬 — 사용자 지시 2026-12-01 */
+caption.tcap.tnum { text-align: left; }
+
+/* ※ 출처 · 인용 */
+p.source { font-family: var(--sans); font-size: 8.5pt; line-height: 13pt; color: var(--note); text-align: left; margin: 3pt 0 9pt; }
+p.quote { margin: 8pt 8mm 6pt; color: var(--sub); text-align: left; }
+
+/* 목차 */
+nav.toc ol { margin: 0; }
+/* A6 차례: 장 번호 28pt Light 18mm 단, 장 사이 틴트40 선, 리더 선 없음(선보다 여백 먼저) */
+nav.toc li.t1 { margin-top: 9pt; padding-top: 7pt; border-top: .5pt solid var(--t40); }
+nav.toc li.t1:first-child { margin-top: 4pt; }
+nav.toc a { display: flex; align-items: baseline; }
+nav.toc .tno { flex: 0 0 18mm; font-family: var(--sans); font-weight: 300; font-size: 28pt; line-height: 30pt; color: var(--g); font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+nav.toc .t1 .tt { font-family: var(--sans); font-weight: 700; font-size: 12pt; line-height: 30pt; }
+nav.toc .t2 a { padding-left: 18mm; }
+nav.toc .t2 .tt { font-family: var(--sans); font-weight: 400; font-size: 10pt; line-height: 17pt; color: var(--sub); }
+nav.toc .lead { flex: 1 1 auto; margin: 0 7pt; }
+nav.toc .tpg { flex: 0 0 9mm; text-align: right; font-family: var(--sans); font-variant-numeric: tabular-nums; }
+nav.toc .t1 .tpg { font-weight: 700; font-size: 11pt; color: var(--g); }
+nav.toc .t2 .tpg { font-weight: 400; font-size: 10pt; color: var(--gray); }
+
+/* A1 표지: 위 125mm 흰 면(로고·날짜·제목) / 아래 172mm 280 C 심연 면(영문 부제·기관, 게이지 원 셋). 글자는 모두 흐름 안 */
+.cover { position: relative; overflow: hidden; }
+.cover-logo { position: absolute; left: 25mm; top: 22mm; height: 11mm; }
+.cover-logo img { height: 11mm; width: auto; display: block; }
+.cover-white { box-sizing: border-box; height: 125mm; padding: 44mm 22mm 0 25mm; }
+.cover-top { display: table; width: 100%; padding-bottom: 5pt; border-bottom: .5pt solid var(--t40); font-family: var(--sans); font-size: 9pt; line-height: 12pt; }
+.cover-top span { display: table-cell; }
+.cover-top .c-date { font-weight: 700; color: var(--g); }
+.cover-top .c-apply { text-align: right; color: var(--gray); }
+.cover-title {
+  font-family: var(--sans); font-weight: 700; font-size: 56pt; line-height: 62pt; letter-spacing: -0.045em; color: var(--g);
+  text-align: left; text-wrap: balance; max-width: 160mm; margin: 17mm 0 0 -1mm;
+}
+.cover-deep {
+  box-sizing: border-box; height: 172mm; padding: 18mm 22mm 0 25mm; color: var(--on-g);
+  background: var(--g) url("assets/deco/cover_gauge.svg") no-repeat 0 0 / 210mm 172mm;
+}
+.cover-eng { font-family: var(--sans); font-weight: 400; font-size: 10.5pt; line-height: 15pt; color: var(--t12); text-align: left; max-width: 92mm; text-wrap: balance; letter-spacing: 0; margin: 0; }
+.cover-foot { margin-top: 18mm; }
+.cover-title::first-line { font-weight: 300; }   /* v3.5 제목 두 줄 위계 */
+.cover-legend { display: table; table-layout: fixed; width: 126mm; margin: 18mm 0 0; font-family: var(--sans); font-size: 9pt; line-height: 12pt; color: var(--t12); text-align: left; }
+.cover-legend .lg { display: table-cell; padding: 6pt 0 0; border-top: .75pt solid var(--t40); }
+.cover-legend .lg + .lg { padding-left: 4mm; }
+.cover-legend span.gauge { display: block; width: 11pt; height: 11pt; margin: 0 0 5pt; background-image: url("assets/deco/gauge_dark_0.svg"); }
+.cover-legend span.gauge.g2 { background-image: url("assets/deco/gauge_dark_1.svg"); }
+.cover-legend span.gauge.g3 { background-image: url("assets/deco/gauge_dark_2.svg"); }
+.cover-foot p { text-align: left; font-family: var(--sans); margin: 0; }
+.c-org { font-size: 9pt; line-height: 13pt; color: var(--t40); margin-bottom: 2pt !important; }
+.c-center { font-size: 16pt; line-height: 22pt; font-weight: 700; color: var(--on-g); }
+
+/* 판권 · 뒷표지 */
+/* C3 판권: 기준선 하나(dt 16mm 단) 4행, 선 대신 여백 */
+.colophon { font-family: var(--sans); font-size: 9pt; line-height: 14pt; color: var(--ink); }
+.colophon dl { margin: 0 0 10pt; }
+.co-row { break-inside: avoid; margin-bottom: 3.5pt; }
+.colophon dt { display: inline-block; width: 16mm; font-size: 8pt; font-weight: 700; color: var(--g); }
+.colophon dd { display: inline; margin: 0; }
+.colophon .co-copy { text-align: left; margin: 0 0 0 16mm; font-size: 8.5pt; line-height: 13pt; color: var(--gray); max-width: 120mm; }
+.back-logo img { display: block; }
+
+/* 외톨이 낱말 수정(build_pdf 가 문단 단위로 붙임) */
+.tw1 { letter-spacing: -0.02em; }
+.tw2 { letter-spacing: -0.03em; }
+.tw3 { letter-spacing: 0.005em; }
+.tw4 { word-spacing: .06em; }
+.tw5 { letter-spacing: -0.015em; word-spacing: -0.05em; }
+.tw6 { letter-spacing: 0.012em; }
+.tw7 { letter-spacing: -0.025em; word-spacing: -0.06em; }
+.tw8 { letter-spacing: 0.025em; }
+.tw9 { letter-spacing: 0.04em; }
+.tw10 { letter-spacing: -0.035em; word-spacing: -0.08em; }
+/* v3.6: 왼쪽 맞춤(rag) 폐기(같은 쪽 정렬 혼재 — See A5 P1). 성긴 줄은 ±0.01em 자간 또는 nowrap 묶음 풀기로 */
+.tw11 { letter-spacing: -0.01em; }
+.tw12 { letter-spacing: 0.01em; }
+.nonw .nw { white-space: normal; }
+/* 낱말 사이만 늘리면 0.5em 를 넘는 문단: 브라우저 기본 맞춤(auto) 또는 글자 사이 분배(괄호 없는 문단만 — 관문 18 이 확인) */
+p.tja, li.tja { text-justify: auto; }
+p.ic, li.ic { text-justify: inter-character; }
+.nonw.tw11 { letter-spacing: -0.01em; }
+
+/* ── 인쇄(PDF) ─────────────────────────── */
+@media print {
+  @page {
+    size: A4; margin: 24mm 22mm 26mm 14mm; /* 왼쪽 11mm 는 section 안쪽 여백 = 절 번호 내어 걸기 자리 */
+    @bottom-right { content: counter(page); font-family: "DG Sans"; font-weight: 700; font-size: 9pt; color: var(--g); vertical-align: top; padding-top: 8mm; }
+  }
+  @page cover { margin: 0; @bottom-right { content: none; } }
+  @page back { margin: 0; @bottom-right { content: none; } }
+  @page colophon { @bottom-right { content: none; } }
+
+  @page ftoc {
+    @top-left { content: ""; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "목차"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+  }
+  @page fread {
+    @top-left { content: ""; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "이 가이드라인을 읽는 법"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+  }
+  @page fglance {
+    @top-left { content: ""; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "한눈에 보기"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+  }
+  @page ch01 {
+    @top-left { content: "01\2002\2002"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "목적과 성격"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+    /* B7 장 색인: 지금 장만 280 C 탭(번호), 나머지 장 자리는 틴트12 짧은 막대 — '전체 중 지금 위치' */
+    @right-top { content: "01"; font-family: "DG Sans"; font-weight: 700; font-size: 9pt; line-height: 10pt; color: var(--on-g); border-left: 14mm solid var(--paper); background: linear-gradient(to bottom, transparent 0mm, var(--g) 0mm, var(--g) 22mm, transparent 22mm) left top / 100% 94mm no-repeat, linear-gradient(to bottom, var(--t12) 0, var(--t12) 22mm, transparent 22mm, transparent 24mm, var(--t12) 24mm, var(--t12) 46mm, transparent 46mm, transparent 48mm, var(--t12) 48mm, var(--t12) 70mm, transparent 70mm, transparent 72mm, var(--t12) 72mm, var(--t12) 94mm) right top / 2.2mm 94mm no-repeat; background-clip: padding-box; text-align: center; vertical-align: top; width: 8mm; padding-top: 9.2mm; height: 84.8mm; margin-top: 16mm; }
+  }
+  @page ch02 {
+    @top-left { content: "02\2002\2002"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "핵심 원칙"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+    /* B7 장 색인: 지금 장만 280 C 탭(번호), 나머지 장 자리는 틴트12 짧은 막대 — '전체 중 지금 위치' */
+    @right-top { content: "02"; font-family: "DG Sans"; font-weight: 700; font-size: 9pt; line-height: 10pt; color: var(--on-g); border-left: 14mm solid var(--paper); background: linear-gradient(to bottom, transparent 24mm, var(--g) 24mm, var(--g) 46mm, transparent 46mm) left top / 100% 94mm no-repeat, linear-gradient(to bottom, var(--t12) 0, var(--t12) 22mm, transparent 22mm, transparent 24mm, var(--t12) 24mm, var(--t12) 46mm, transparent 46mm, transparent 48mm, var(--t12) 48mm, var(--t12) 70mm, transparent 70mm, transparent 72mm, var(--t12) 72mm, var(--t12) 94mm) right top / 2.2mm 94mm no-repeat; background-clip: padding-box; text-align: center; vertical-align: top; width: 8mm; padding-top: 33.2mm; height: 60.8mm; margin-top: 16mm; }
+  }
+  @page ch03ga {
+    @top-left { content: "03\2002\2002"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; border-bottom: 2pt solid var(--g); padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "가이드라인\2002\2002\2002가. 교수자를 위한 가이드라인"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+    /* B7 장 색인: 지금 장만 280 C 탭(번호), 나머지 장 자리는 틴트12 짧은 막대 — '전체 중 지금 위치' */
+    @right-top { content: "03"; font-family: "DG Sans"; font-weight: 700; font-size: 9pt; line-height: 10pt; color: var(--on-g); border-left: 14mm solid var(--paper); background: linear-gradient(to bottom, transparent 48mm, var(--g) 48mm, var(--g) 70mm, transparent 70mm) left top / 100% 94mm no-repeat, linear-gradient(to bottom, var(--t12) 0, var(--t12) 22mm, transparent 22mm, transparent 24mm, var(--t12) 24mm, var(--t12) 46mm, transparent 46mm, transparent 48mm, var(--t12) 48mm, var(--t12) 70mm, transparent 70mm, transparent 72mm, var(--t12) 72mm, var(--t12) 94mm) right top / 2.2mm 94mm no-repeat; background-clip: padding-box; text-align: center; vertical-align: top; width: 8mm; padding-top: 57.2mm; height: 36.8mm; margin-top: 16mm; }
+  }
+  @page ch03na {
+    @top-left { content: "03\2002\2002"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--learner); text-align: right; width: 11mm; border-bottom: 2pt solid var(--learner); padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "가이드라인\2002\2002\2002나. 학습자를 위한 가이드라인"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 600; color: var(--learner); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+    /* B7 장 색인: 지금 장만 280 C 탭(번호), 나머지 장 자리는 틴트12 짧은 막대 — '전체 중 지금 위치' */
+    @right-top { content: "03"; font-family: "DG Sans"; font-weight: 700; font-size: 9pt; line-height: 10pt; color: var(--on-g); border-left: 14mm solid var(--paper); background: linear-gradient(to bottom, transparent 48mm, var(--learner) 48mm, var(--learner) 70mm, transparent 70mm) left top / 100% 94mm no-repeat, linear-gradient(to bottom, var(--t12) 0, var(--t12) 22mm, transparent 22mm, transparent 24mm, var(--t12) 24mm, var(--t12) 46mm, transparent 46mm, transparent 48mm, var(--t12) 48mm, var(--t12) 70mm, transparent 70mm, transparent 72mm, var(--t12) 72mm, var(--t12) 94mm) right top / 2.2mm 94mm no-repeat; background-clip: padding-box; text-align: center; vertical-align: top; width: 8mm; padding-top: 57.2mm; height: 36.8mm; margin-top: 16mm; }
+  }
+  @page ch03da {
+    @top-left { content: "03\2002\2002"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "가이드라인\2002\2002\2002다. 가이드라인에 대한 부록"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+    /* B7 장 색인: 지금 장만 280 C 탭(번호), 나머지 장 자리는 틴트12 짧은 막대 — '전체 중 지금 위치' */
+    @right-top { content: "03"; font-family: "DG Sans"; font-weight: 700; font-size: 9pt; line-height: 10pt; color: var(--on-g); border-left: 14mm solid var(--paper); background: linear-gradient(to bottom, transparent 48mm, var(--g) 48mm, var(--g) 70mm, transparent 70mm) left top / 100% 94mm no-repeat, linear-gradient(to bottom, var(--t12) 0, var(--t12) 22mm, transparent 22mm, transparent 24mm, var(--t12) 24mm, var(--t12) 46mm, transparent 46mm, transparent 48mm, var(--t12) 48mm, var(--t12) 70mm, transparent 70mm, transparent 72mm, var(--t12) 72mm, var(--t12) 94mm) right top / 2.2mm 94mm no-repeat; background-clip: padding-box; text-align: center; vertical-align: top; width: 8mm; padding-top: 57.2mm; height: 36.8mm; margin-top: 16mm; }
+  }
+  @page ch04 {
+    @top-left { content: "04\2002\2002"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 700; color: var(--g); text-align: right; width: 11mm; padding-right: 0; line-height: 10pt; white-space: pre; }
+    @top-right { content: "우리 대학 운영 및 지원"; font-family: "DG Sans"; font-size: 8.5pt; vertical-align: bottom; padding-bottom: 6mm; font-weight: 500; color: var(--ink); text-align: left; width: 163mm; border-bottom: .4pt solid var(--hair); white-space: pre; line-height: 10pt; }
+    @bottom-left { content: "DGIST AI 활용 윤리 가이드라인"; font-family: "DG Sans"; font-weight: 500; font-size: 8.5pt; color: var(--sub); vertical-align: top; padding-top: 8.4mm; padding-left: 11mm; width: 120mm; }
+    /* B7 장 색인: 지금 장만 280 C 탭(번호), 나머지 장 자리는 틴트12 짧은 막대 — '전체 중 지금 위치' */
+    @right-top { content: "04"; font-family: "DG Sans"; font-weight: 700; font-size: 9pt; line-height: 10pt; color: var(--on-g); border-left: 14mm solid var(--paper); background: linear-gradient(to bottom, transparent 72mm, var(--g) 72mm, var(--g) 94mm, transparent 94mm) left top / 100% 94mm no-repeat, linear-gradient(to bottom, var(--t12) 0, var(--t12) 22mm, transparent 22mm, transparent 24mm, var(--t12) 24mm, var(--t12) 46mm, transparent 46mm, transparent 48mm, var(--t12) 48mm, var(--t12) 70mm, transparent 70mm, transparent 72mm, var(--t12) 72mm, var(--t12) 94mm) right top / 2.2mm 94mm no-repeat; background-clip: padding-box; text-align: center; vertical-align: top; width: 8mm; padding-top: 81.2mm; height: 12.8mm; margin-top: 16mm; }
+  }
+  @page ch01o { margin: 0; }
+  @page ch02o { margin: 0; }
+  @page ch03o { margin: 0; }
+  @page ch04o { margin: 0; }
+
+  .cover { page: cover; height: 297mm; }
+  .cover-logo img, .back-logo img { visibility: hidden; } /* PDF 후처리로 벡터 로고(공식 원본 색)를 같은 자리에 덧놓음 */
+  section.pg-ch01o { page: ch01o; }
+  section.pg-ch02o { page: ch02o; }
+  section.pg-ch03o { page: ch03o; }
+  section.pg-ch04o { page: ch04o; }
+  section.opener { padding-left: 0 !important; }
+  section.pg-ftoc { page: ftoc; }
+  section.pg-fread { page: fread; }
+  section.pg-fglance { page: fglance; }
+  section.pg-ch01 { page: ch01; }
+  section.pg-ch02 { page: ch02; }
+  section.pg-ch03ga { page: ch03ga; }
+  section.pg-ch03na { page: ch03na; }
+  section.pg-ch03da { page: ch03da; }
+  section.pg-ch04 { page: ch04; }
+  /* 판권: 글자는 흐름 안 — 표 칸 아래 맞춤으로 쪽 아래에 앉힘(absolute 쓰지 않음) */
+  section.pg-colophon { page: colophon; display: table; width: 100%; height: 246mm; }
+  section.pg-colophon .colophon { display: table-cell; vertical-align: bottom; }
+  /* 뒷표지: 흰 바탕에 공식 원본 색 로고, 아래 1/4 심연 면(글자 없음) */
+  section.pg-back { page: back; position: relative; height: 297mm; }
+  .back-logo { position: absolute; left: 0; right: 0; top: 70mm; }
+  .back-logo img { width: 40mm; height: auto; margin: 0 auto; }
+  .back-deep { position: absolute; left: 0; right: 0; bottom: 0; height: 134mm; background: var(--g) url("assets/deco/back_trio.svg") no-repeat 0 0 / 210mm 134mm; }
+  section.pg { break-before: page; padding-left: 11mm; }
+  section.pg-back { padding-left: 0; }
+  section.pg-ch03na, section.pg-ch03da { break-before: page; }
+}
+
+/* ── 화면(HTML 읽기판) ─────────────────── */
+@media screen {
+  body { max-width: 680px; margin: 0 auto; padding: 32px 16px 80px; }
+  .cover { margin: 0 -16px 48px; }
+  .cover-logo { position: static; padding: 32px 24px 0; height: auto; }
+  .cover-logo img { height: 34px; }
+  .cover-white { height: auto; padding: 32px 24px 40px; }
+  .cover-title { font-size: 44px; line-height: 50px; margin-top: 40px; }
+  .cover-deep { height: auto; min-height: 420px; padding: 32px 24px 40px; background-size: 680px auto; background-position: right bottom; }
+  .cover-foot { margin-top: 48px; }
+  h1.ch { height: auto; padding: 40px 24px 32px; margin: 0 -16px 24px; background-size: cover; }
+  h1.ch .chno { font-size: 96px; line-height: 90px; }
+  h1.ch .chtitle { font-size: 28px; line-height: 36px; }
+  .opener .ch-intro, .opener nav.chnav, .opener .keypoints { margin-left: 0; margin-right: 0; }
+  .opener h1.ch + * { margin-top: 24px; }
+  section.pg { margin-top: 56px; }
+  section.opener + section.chapter { margin-top: 24px; }
+  h3 { margin-left: 0 !important; }
+  h3 .no { width: auto; margin-right: .35em; text-align: left; }
+  .back-logo { text-align: center; padding: 48px 0; }
+  .back-logo img { width: 150px; margin: 0 auto; }
+  .back-deep { height: 120px; margin: 0 -16px; background: var(--g); }
+  .colophon { margin-top: 40px; }
+  nav.toc a:hover .tt, a.xref:hover { text-decoration: underline; }
+  a:focus-visible { outline: 2px solid var(--g); outline-offset: 2px; }
+}
+@media screen and (max-width: 520px) {
+  .cover-title { font-size: 32px; line-height: 38px; }
+  col.c-a, col.c-b { width: auto; }
+}
