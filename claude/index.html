@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <meta name="description" content="처음 하는 분을 위한 Claude Code 설치, 포털 CDP 연결, 관측기로 업무 스킬 만들기 안내(Windows)">
 <meta property="og:title" content="클로드 실전 가이드">
 <meta property="og:image" content="https://dgist-ctl.github.io/dalgu/dalgu-og-1200x630.png">
@@ -285,9 +286,9 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
   <h2><span class="no">1단계 · 약 15분</span>준비물 4가지 갖추기</h2>
   <p class="sub">구독 1개와 프로그램 3개입니다. 버튼을 <b>①부터 차례로</b> 누르세요.</p>
   <div class="dl">
-    <a href="https://claude.com/pricing" target="_blank" rel="noopener"><em>①</em><b>Claude 구독</b><span>Pro 또는 Max 요금제를 고릅니다. 이미 쓰고 있으면 건너뛰세요.</span></a>
-    <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener"><em>②</em><b>Git</b><span>“64-bit Git for Windows Setup”을 받습니다. 질문이 많지만 전부 <b>Next</b>.</span></a>
-    <a href="https://nodejs.org/ko/download" target="_blank" rel="noopener"><em>③</em><b>Node.js</b><span>“Windows 설치 프로그램(.msi)”을 받습니다. 전부 <b>Next</b>.</span></a>
+    <a href="https://claude.com/pricing" target="_blank" rel="noopener"><em>①</em><b>Claude 구독</b><span>Pro·Max·Ultra 요금제 중 하나를 고릅니다. <b>무료 요금제로는 클로드 코드를 쓸 수 없습니다.</b> 이미 쓰고 있으면 건너뛰세요.</span></a>
+    <a href="https://git-scm.com/downloads/win" target="_blank" rel="noopener"><em>②</em><b>Git</b><span>“64-bit Git for Windows Setup”을 받습니다. 질문이 많지만 전부 <b>Next</b>. 없어도 클로드는 켜지지만, 있으면 더 잘 됩니다(권장).</span></a>
+    <a href="https://nodejs.org/ko/download" target="_blank" rel="noopener"><em>③</em><b>Node.js</b><span>“Windows 설치 프로그램 (.msi)”을 받습니다. 전부 <b>Next</b>.</span></a>
     <a href="https://www.python.org/downloads/windows/" target="_blank" rel="noopener"><em>④</em><b>Python</b><span>“Latest Python 3 Release”를 누르고, 새 쪽 맨 아래 “Windows installer (64-bit)”를 받습니다. 맨 윗줄 install manager가 아닙니다. <b>아래 그림의 칸에 꼭 체크!</b></span></a>
   </div>
   <p>받은 파일은 화면 오른쪽 위(또는 <b>다운로드</b> 폴더)에 있습니다. 더블클릭해서 설치합니다.</p>
@@ -296,13 +297,18 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
     체크를 빠뜨렸으면 설치 파일을 다시 실행해 <b>Uninstall</b>한 뒤 다시 깔면 됩니다.</div>
   <div class="ok"><b>성공</b><span>네 개 모두 “Setup was successful” 또는 “완료”가 나왔으면 됩니다. 제대로 깔렸는지는 2단계에서 클로드가 확인해 줍니다.</span></div>
   <details><summary>왜 4개나 필요한가요?</summary>
-    <p>Git은 클로드가 컴퓨터에 일을 시킬 때, Node.js는 Word·PowerPoint 문서를 만들 때, Python은 포털 일을 할 때 씁니다. 클로드만 쓰려면 Git 하나로도 되지만, 이 가이드의 4·5단계까지 하려면 넷 다 필요합니다.</p>
+    <p>구독은 클로드를 쓰는 자격입니다. Git은 클로드가 컴퓨터에 일을 시킬 때 더 익숙한 도구(Git Bash)를 쓰게 해 줍니다. 없으면 PowerShell로 대신 일하므로 클로드만 쓰려면 없어도 됩니다. Node.js는 Word·PowerPoint 문서를 만들 때, Python은 포털 일을 할 때 씁니다. 이 가이드의 4·5단계까지 하려면 넷 다 갖추는 편이 실패가 적습니다.</p>
   </details>
 </section>
 
 <section id="install">
   <h2><span class="no">2단계 · 약 5분</span>클로드 깔기</h2>
   <p class="sub">두 줄 붙여 넣으면 깔립니다.</p>
+  <details><summary>검은 창이 낯설다면 — 데스크톱 앱으로 써 보기</summary>
+    <p>Claude 데스크톱 앱의 <b>Code</b> 탭에서도 클로드 코드를 쓸 수 있습니다. 앱 안에 클로드 코드가 들어 있어서 Node.js나 아래 설치 명령이 없어도 됩니다. 앱을 깔고 로그인한 뒤, 왼쪽 위 <b>Code</b> 탭을 누르고 일할 폴더를 고르면 됩니다.</p>
+    <p>다만 이 가이드의 4·5단계(포털 연결·관측기)는 PowerShell 창에서 쓰는 방식으로 썼습니다. 처음 맛보기는 앱으로 해도 좋지만, 포털 일까지 하려면 아래 순서대로 까세요.</p>
+    <p>공식 안내: <a href="https://code.claude.com/docs/ko/desktop-quickstart" target="_blank" rel="noopener">데스크톱 앱 시작하기</a></p>
+  </details>
   <ol class="steps">
     <li><strong class="t">PowerShell 창 열기</strong>
       <p>키보드 왼쪽 아래 <kbd>⊞</kbd>(윈도우) 키를 누르고 <b>powershell</b>이라고 칩니다. 맨 위에 나온 <b>Windows PowerShell</b>을 누르세요.</p>
@@ -320,11 +326,15 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
       <div class="term"><div class="bar"><span>같은 PowerShell 창에 붙여 넣기</span><button class="copy" type="button">복사</button></div>
 <pre>$b=$env:USERPROFILE+'\.local\bin'; $u=[Environment]::GetEnvironmentVariable('Path','User'); if((';'+$u+';') -notlike ('*;'+$b+';*')){[Environment]::SetEnvironmentVariable('Path',$u+';'+$b,'User')}</pre></div>
     </li>
-    <li><strong class="t">창을 닫고, 새로 열고, <code>claude</code> 입력</strong>
+    <li><strong class="t">창을 닫고, 새로 열고, 잘 깔렸는지 확인</strong>
       <p>PowerShell 창을 <b>X</b>로 닫았다가 1번처럼 다시 엽니다. 그리고 아래를 붙여 넣고 <kbd>Enter</kbd>.</p>
       <div class="term"><div class="bar"><span>새 PowerShell 창에 붙여 넣기</span><button class="copy" type="button">복사</button></div>
-<pre>claude</pre></div>
+<pre>claude --version</pre></div>
+      <div class="ok"><b>성공</b><span><code>2.1.331 (Claude Code)</code>처럼 숫자(버전)가 나오면 잘 깔린 것입니다. 숫자는 그때그때 다릅니다.</span></div>
       <div class="bad"><b>“인식되지 않습니다”?</b><span>바로 앞의 ‘한 줄 더’를 빠뜨렸거나, 창을 새로 열지 않은 것입니다. 그 줄을 붙여 넣고 창을 X로 닫았다가 다시 여세요.</span></div>
+      <p>숫자가 나왔으면 이제 클로드를 켭니다. 같은 창에 아래를 붙여 넣고 <kbd>Enter</kbd>.</p>
+      <div class="term"><div class="bar"><span>같은 PowerShell 창에 붙여 넣기</span><button class="copy" type="button">복사</button></div>
+<pre>claude</pre></div>
     </li>
     <li><strong class="t">영어 질문 4개에 답하기</strong>
       <p>처음 한 번만 나옵니다. 위아래 화살표 키로 고르고 <kbd>Enter</kbd>. 글자는 버전마다 조금 다를 수 있습니다.</p>
@@ -334,12 +344,16 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:v
 Select login method:
 <span class="sel">❯ 1. Claude account with subscription</span>  <span class="ko">← 이걸 고르기</span>
   2. Anthropic Console account
+  3. 3rd-party platform
 
 <span class="ko">→ 인터넷 창이 열리면 로그인 → [Authorize(승인)] 클릭</span>
-Login successful. Press Enter       <span class="ko">← Enter</span>
+Login successful …                  <span class="ko">← Enter</span>
 
-Do you trust the files in this folder?
-<span class="sel">❯ 1. Yes, proceed</span>                   <span class="ko">← 이걸 고르기</span></pre></div>
+Quick safety check: Is this a project
+you created or one you trust?
+<span class="sel">❯ 1. Yes, I trust this folder</span>       <span class="ko">← 이걸 고르기</span>
+  2. No, exit</pre></div>
+      <div class="bad"><b>창이 안 열리면?</b><span>인터넷 창이 저절로 안 열리면 PowerShell 창에서 <kbd>c</kbd> 키를 누르세요. 로그인 주소가 복사됩니다. 크롬 주소창에 붙여 넣고 로그인하면 됩니다. 로그인 뒤 인터넷 창에 코드가 보이면, 그 코드를 복사해 PowerShell 창의 “Paste code here if prompted”(코드 붙여 넣기) 자리에 붙여 넣고 <kbd>Enter</kbd>.</span></div>
       <div class="ok"><b>성공</b><span>창 아래에 <code>&gt;</code> 표시와 글 쓰는 칸이 보이면 됩니다. 이제 한국어로 말을 걸 수 있습니다.</span></div>
     </li>
     <li><strong class="t">1단계가 잘 됐는지 클로드에게 물어보기</strong>
@@ -355,10 +369,10 @@ Do you trust the files in this folder?
     <div class="term"><div class="bar"><span>같은 cmd 창에 붙여 넣기</span><button class="copy" type="button">복사</button></div>
 <pre>powershell -NoProfile -Command "$b=$env:USERPROFILE+'\.local\bin'; $u=[Environment]::GetEnvironmentVariable('Path','User'); if((';'+$u+';') -notlike ('*;'+$b+';*')){[Environment]::SetEnvironmentVariable('Path',$u+';'+$b,'User')}"</pre></div>
     <div class="bad"><b>주의</b><span>창마다 명령이 다릅니다. PowerShell 명령(<code>irm …</code>)을 cmd에 넣으면 “내부 또는 외부 명령이 아닙니다”가 나옵니다.</span></div>
-    <p>그래도 안 되면, Node.js를 깔았다면 아래 한 줄로도 똑같이 깔립니다(PowerShell·cmd 어느 창이든 됩니다).</p>
+    <p>그래도 안 되면, Node.js(22 이상, 1단계에서 받은 것이면 됩니다)를 깔았다면 아래 한 줄로도 똑같이 깔립니다(PowerShell·cmd 어느 창이든 됩니다). 관리자 권한으로 열 필요는 없습니다.</p>
     <div class="term"><div class="bar"><span>PowerShell 또는 cmd 창에 붙여 넣기</span><button class="copy" type="button">복사</button></div>
-<pre>npm install -g @anthropic-ai/claude-code</pre></div>
-    <p>공식 안내: <a href="https://code.claude.com/docs/ko/setup" target="_blank" rel="noopener">설치 안내</a> · <a href="https://code.claude.com/docs/ko/troubleshoot-install" target="_blank" rel="noopener">설치 문제 해결</a></p>
+<pre>npm install -g @anthropic-ai/claude-code@latest</pre></div>
+    <p>공식 안내: <a href="https://code.claude.com/docs/ko/setup" target="_blank" rel="noopener">설치 안내</a> · <a href="https://code.claude.com/docs/ko/troubleshoot-install" target="_blank" rel="noopener">설치 문제 해결</a> · <a href="https://code.claude.com/docs/ko/terminal-guide" target="_blank" rel="noopener">터미널 처음 쓰기</a></p>
   </details>
 </section>
 
@@ -472,7 +486,7 @@ Do you trust the files in this folder?
 <section id="faq">
   <h2><span class="no">궁금한 것</span>자주 묻는 질문</h2>
   <div class="faq">
-    <details><summary>구독료 말고 돈이 더 드나요?</summary><p>Pro·Max 구독 안에서 씁니다. 따로 결제되지 않습니다. 많이 쓰면 잠시 사용 한도에 걸릴 수 있고, 몇 시간 뒤 다시 풀립니다.</p></details>
+    <details><summary>구독료 말고 돈이 더 드나요?</summary><p>Pro·Max·Ultra 구독 안에서 씁니다(무료 요금제로는 쓸 수 없습니다). 따로 결제되지 않습니다. 많이 쓰면 잠시 사용 한도에 걸릴 수 있고, 몇 시간 뒤 다시 풀립니다.</p></details>
     <details><summary>내 파일이 밖으로 나가나요?</summary><p>클로드가 읽은 내용은 답을 만들기 위해 Anthropic(클로드 회사) 서버로 보내집니다. 개인정보·학생 성적처럼 민감한 파일은 클로드에게 열게 하기 전에 한 번 더 생각하세요.</p></details>
     <details><summary>클로드가 실수로 파일을 지우면요?</summary><p>지우거나 고치기 전에 반드시 “해도 될까요?”라고 묻습니다. 모르면 3번(No)을 고르세요. 중요한 폴더는 미리 복사본을 두면 더 안심입니다.</p></details>
     <details><summary>영어를 못 해도 되나요?</summary><p>됩니다. 한국어로 묻고 한국어로 답을 받습니다. 처음 설치할 때 나오는 영어 질문 몇 개는 2단계 그림대로 고르면 됩니다.</p></details>
@@ -484,7 +498,9 @@ Do you trust the files in this folder?
   <p class="sub">제일 쉬운 방법: <b>빨간 글씨를 통째로 복사해서 클로드에게 “이거 왜 나?”</b>라고 물어보세요.</p>
   <div class="tbl"><table>
     <tr><th>이럴 때</th><th>이렇게</th></tr>
-    <tr><td>claude를 쳐도 “인식되지 않습니다”</td><td>PowerShell 창을 닫고 새로 열기. 그래도 안 되면 2단계 한 줄을 다시 붙여 넣기.</td></tr>
+    <tr><td>claude를 쳐도 “인식되지 않습니다”</td><td>PowerShell 창을 닫고 새로 열기. 그래도 안 되면 2단계 ‘한 줄 더’를 다시 붙여 넣기.</td></tr>
+    <tr><td>깔린 것 같은데 뭔가 이상함</td><td>새 PowerShell 창에 <code>claude doctor</code>를 치고 <kbd>Enter</kbd>. 설치 상태를 점검해 고칠 곳을 알려 줍니다. 그 결과를 통째로 복사해 클로드나 센터에 보여 주세요.</td></tr>
+    <tr><td>처음 켤 때 로그인 창(인터넷)이 안 열림</td><td>PowerShell 창에서 <kbd>c</kbd>를 눌러 주소를 복사한 뒤 크롬 주소창에 붙여 넣기.</td></tr>
     <tr><td>포털.cmd를 눌러도 창이 안 뜸</td><td>클로드에게 “포털.cmd가 안 열려. 고쳐줘”.</td></tr>
     <tr><td>포털 창이 멈추거나 하얗다</td><td>먼저 <kbd>F5</kbd>(새로고침). 그래도 안 되면 클로드에게 “포털 전용 크롬만 끄고 다시 켜줘”.</td></tr>
     <tr><td>클로드가 “CDP에 연결할 수 없다”고 함</td><td>포털.cmd로 연 창이 떠 있는지 확인. 평소 크롬으로 연 포털에는 연결되지 않습니다.</td></tr>
@@ -493,7 +509,7 @@ Do you trust the files in this folder?
   </table></div>
 </section>
 
-<footer>DGIST 교수학습센터 · 2026년 10월 기준 · Windows 11에서 확인한 절차입니다. 프로그램 버전에 따라 화면 글자가 조금 다를 수 있습니다.<br>막히면 교수학습센터 <a href="tel:053-785-5172">053-785-5172</a> · <a href="mailto:shlee@dgist.ac.kr">shlee@dgist.ac.kr</a></footer>
+<footer>DGIST 교수학습센터 · 2026년 12월 기준 · Windows 11, Claude Code 2.1.331에서 확인한 절차입니다. 프로그램 버전에 따라 화면 글자가 조금 다를 수 있습니다.<br>막히면 교수학습센터 <a href="tel:053-785-5172">053-785-5172</a> · <a href="mailto:shlee@dgist.ac.kr">shlee@dgist.ac.kr</a></footer>
 </main>
 </div>
 <div class="buddy" id="buddy" aria-live="polite">
@@ -665,7 +681,7 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
     return res;
   }
   window.guideChunks = guideChunks;
-  const FACTS = "Windows 11 초보자용 클로드 실전 가이드. 순서: 1단계 준비물 4가지(Claude 구독·Git·Node.js·Python) → 2단계 클로드 깔기 → 3단계 말 걸어 보기 → 4단계 포털 연결(CDP, 포털.cmd·포털 전용 크롬) → 5단계 관측기로 내 일 가르치기(스킬). 신청·상신·결재·삭제는 사람이 직접.";
+  const FACTS = "Windows 11 초보자용 클로드 실전 가이드. 순서: 1단계 준비물 4가지(Claude 구독·Git·Node.js·Python) → 2단계 클로드 깔기(설치 한 줄 + PATH 한 줄, 새 창에서 claude --version 으로 확인) → 3단계 말 걸어 보기 → 4단계 포털 연결(CDP, 포털.cmd·포털 전용 크롬) → 5단계 관측기로 내 일 가르치기(스킬). 신청·상신·결재·삭제는 사람이 직접.";
   window.guideFacts = FACTS;
 
   const form = $("#qa-form"); if (!form) return;
