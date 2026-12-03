@@ -365,7 +365,7 @@ you created or one you trust?
     <p>회사 보안 때문에 PowerShell 명령이 막히면 <b>cmd</b>로 깔 수 있습니다. 시작 단추를 누르고 <b>cmd</b>를 쳐서 <b>명령 프롬프트</b>를 연 뒤 아래 한 줄을 붙여 넣으세요. 줄 앞에 <code>PS</code>가 없이 <code>C:&#92;Users&#92;내이름&gt;</code>만 보이면 cmd 창이 맞습니다.</p>
     <div class="term"><div class="bar"><span>명령 프롬프트(cmd) 창에 붙여 넣기</span><button class="copy" type="button">복사</button></div>
 <pre>curl -fsSL https://claude.ai/install.cmd -o install.cmd &amp;&amp; install.cmd &amp;&amp; del install.cmd</pre></div>
-    <p>끝나면 cmd에서도 <b>한 줄 더</b> 붙여 넣고, 창을 닫았다가 새로 열어 <code>claude</code>를 칩니다.</p>
+    <p>끝나면 cmd에서도 <b>한 줄 더</b> 붙여 넣고, 창을 닫았다가 새 창에서 <code>claude --version</code>으로 숫자를 확인한 뒤 <code>claude</code>를 칩니다.</p>
     <div class="term"><div class="bar"><span>같은 cmd 창에 붙여 넣기</span><button class="copy" type="button">복사</button></div>
 <pre>powershell -NoProfile -Command "$b=$env:USERPROFILE+'\.local\bin'; $u=[Environment]::GetEnvironmentVariable('Path','User'); if((';'+$u+';') -notlike ('*;'+$b+';*')){[Environment]::SetEnvironmentVariable('Path',$u+';'+$b,'User')}"</pre></div>
     <div class="bad"><b>주의</b><span>창마다 명령이 다릅니다. PowerShell 명령(<code>irm …</code>)을 cmd에 넣으면 “내부 또는 외부 명령이 아닙니다”가 나옵니다.</span></div>
