@@ -1254,7 +1254,7 @@ table.v46 tbody td{padding:7px 10px;line-height:1.45}
   function fit(){var k=Math.min(window.innerWidth/1280,(window.innerHeight-34)/720)*0.97; deck.style.transform='translate(-50%,-50%) scale('+k+')';}
   function show(k){i=Math.max(0,Math.min(n-1,k)); s.forEach(function(el,j){el.classList.toggle('on',j===i);}); try{history.replaceState(null,'','#'+(i+1));}catch(e){}}
   document.addEventListener('keydown',function(e){
-    if (e.target.closest && e.target.closest('input,textarea,#qa')) return;   // 도우미 입력 중에는 장을 넘기지 않는다
+    if (e.target.closest && (e.target.closest('input,textarea,#qa') || ((e.key===' '||e.key==='Enter') && e.target.closest('button,#qa-open')))) return;   // 도우미 입력·단추 누름은 장을 넘기지 않는다
     if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){show(i+1);e.preventDefault();}
     else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){show(i-1);e.preventDefault();}
     else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(n-1);}
