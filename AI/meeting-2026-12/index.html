@@ -1385,7 +1385,7 @@ html.wide .cm-toast{bottom:calc(var(--cmh) + 30px)}
     var k=Math.min(window.innerWidth/1280,(window.innerHeight-34)/720)*0.97; deck.style.transform='translate(-50%,-50%) scale('+k+')';}
   function show(k){i=Math.max(0,Math.min(n-1,k)); s.forEach(function(el,j){el.classList.toggle('on',j===i);}); try{history.replaceState(null,'','#'+(i+1));}catch(e){} try{document.dispatchEvent(new CustomEvent('deck:show',{detail:i}));}catch(e){}}
   document.addEventListener('keydown',function(e){
-    if (e.target.closest && (e.target.closest('input,textarea,select,#qa,#cm,.cm-sheet,.cm-dlg') || ((e.key===' '||e.key==='Enter') && e.target.closest('button,#qa-open,#cm-open')))) return;   // 도우미·의견란 입력과 단추 누름은 장을 넘기지 않는다
+    if (e.target.closest && (e.target.closest('input,textarea,select,.cm-dlg') || ((e.key===' '||e.key==='Enter') && e.target.closest('button,a,[role=button]')))) return;   // 입력칸·대화창은 키를 덱에 넘기지 않고, 단추는 Enter·Space(누름 키)만 양보 — →·← 는 장 넘김
     if(['ArrowRight','ArrowDown','PageDown',' ','Enter'].indexOf(e.key)>=0){show(i+1);e.preventDefault();}
     else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].indexOf(e.key)>=0){show(i-1);e.preventDefault();}
     else if(e.key==='Home'){show(0);} else if(e.key==='End'){show(n-1);}
@@ -1575,30 +1575,51 @@ html.wide .cm-toast{bottom:calc(var(--cmh) + 30px)}
   let drafts = ls.get("mtg-draft", {});
   if (!drafts || typeof drafts !== "object" || Array.isArray(drafts)) drafts = {};
   for (const k of Object.keys(drafts)) if (!okKey(k) || typeof drafts[k] !== "string") delete drafts[k];
-  let mineLocal = ls.get("mtg-mine", {});
-  if (!mineLocal || typeof mineLocal !== "object" || Array.isArray(mineLocal)) mineLocal = {};
+  // 작성자 키(v1.1) — 브라우저마다 무작위. 서버는 해시만 돌려주고 페이지는 제 키의 해시(myH)와 같은 것만 내 것으로 본다
+  const AKEY = /^[A-Za-z0-9-]{8,64}$/;
+  let authorKey = ls.get("mtg-author", "");
+  if (typeof authorKey !== "string" || !AKEY.test(authorKey)) {
+    authorKey = (crypto.randomUUID ? crypto.randomUUID()
+      : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(""));
+    ls.set("mtg-author", authorKey);
+  }
+  let myH = (() => { const v = ls.get("mtg-author-h", null); return v && v.k === authorKey && typeof v.h === "string" ? v.h : ""; })();
+  const setMyH = (h) => { if (typeof h === "string" && /^[0-9a-f]{16}$/.test(h) && h !== myH) { myH = h; ls.set("mtg-author-h", { k: authorKey, h }); return true; } return false; };
+  if (!myH && window.crypto && crypto.subtle) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode("mtg-author:" + authorKey)).then((buf) => {
+      if (setMyH(Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16))) {
+        if (!dirty(cur) && document.activeElement !== ta) ta.value = savedText(cur);
+        paintCm(); }
+    }).catch(() => {});
+  }
+  let mineLocal = ls.get("mtg-mine2", {});           // 내 저장분(장 → {text, received, deleted}) — 작성자 키 기준
+  if (!mineLocal || typeof mineLocal !== "object" || Array.isArray(mineLocal) || mineLocal.k !== authorKey) mineLocal = { k: authorKey, s: {} };
+  if (!mineLocal.s || typeof mineLocal.s !== "object") mineLocal.s = {};
   let latest = null, latestErr = "";
   const who0 = ls.get("mtg-who", {}) || {};
   nameI.value = typeof who0.name === "string" ? who0.name : "";
   orgS.value = typeof who0.org === "string" ? who0.org.slice(0, 30) : "";
   const orgStr = () => orgS.value.trim();
   const orgLabel = (o) => String(o || "").trim() || "소속 미기재";
-  const whoKey = () => nameI.value.trim() + "|" + orgStr();
   const fmt = (iso) => { const m = /^\d{4}-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(String(iso || "")); return m ? `${+m[1]}. ${+m[2]}. ${m[3]}:${m[4]}` : ""; };
 
+  // 내 의견인가: 작성자 키 해시가 같으면. 키 없는 옛 저장분(a 빈칸)만 (이름, 소속)으로 가린다(하위 호환)
+  function isMine(v) {
+    if (!v) return false;
+    if (v.a) return !!myH && v.a === myH;
+    const nm = nameI.value.trim(); return !!nm && v.name === nm && v.org === orgStr();
+  }
   function mineOf(n) {
-    const nm = nameI.value.trim(), og = orgStr();
-    if (!nm) return null;
-    const loc = (mineLocal[whoKey()] || {})[n] || null;
+    const loc = mineLocal.s[n] || null;
     const arr = latest && latest.slides && latest.slides[n];
-    const srv = Array.isArray(arr) ? arr.find((v) => v.name === nm && v.org === og) || null : null;
+    const srv = Array.isArray(arr) ? arr.filter(isMine).pop() || null : null;
     if (loc && (!srv || String(loc.received) >= String(srv.received))) return loc.deleted ? null : loc;
     return srv;
   }
   const savedText = (n) => { const m = mineOf(n); return m ? m.text : ""; };
   const dirty = (n) => Object.prototype.hasOwnProperty.call(drafts, n);
   const othersOf = (n) => { const arr = (latest && latest.slides && latest.slides[n]) || [];
-    const nm = nameI.value.trim(), og = orgStr(); return Array.isArray(arr) ? arr.filter((v) => !(v.name === nm && v.org === og)) : []; };
+    return Array.isArray(arr) ? arr.filter((v) => !isMine(v)) : []; };
   const saveDrafts = () => ls.set("mtg-draft", drafts);
   function syncDraft() {
     if (ta.value === savedText(cur)) delete drafts[cur]; else drafts[cur] = ta.value;
@@ -1661,7 +1682,7 @@ html.wide .cm-toast{bottom:calc(var(--cmh) + 30px)}
 
   function sidNew() {
     const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", d = new Date(), p = (x) => String(x).padStart(2, "0");
-    let r = ""; for (const x of crypto.getRandomValues(new Uint32Array(4))) r += A[x % A.length];
+    let r = ""; for (const x of crypto.getRandomValues(new Uint32Array(10))) r += A[x % A.length];   // 10자(32^10) — 겹침 사실상 0
     return `AIM-${p(d.getFullYear() % 100)}${p(d.getMonth() + 1)}${p(d.getDate())}-${r}`;
   }
   function checkWho() {
@@ -1678,19 +1699,25 @@ html.wide .cm-toast{bottom:calc(var(--cmh) + 30px)}
     if (busy) return false;
     busy = true; saveB.disabled = delB.disabled = allB.disabled = true; say("저장하는 중입니다…");
     ls.set("mtg-who", { name: nameI.value.trim(), org: orgStr() });
-    const body = { sid: sidNew(), name: nameI.value.trim(), org: orgStr(), comments, hp: hpI.value };
+    const body = { sid: sidNew(), name: nameI.value.trim(), org: orgStr(), author: authorKey, comments, hp: hpI.value };
     let ok = false;
     try {
-      const res = await fetch((await server()) + "/api/meeting-review", { method: "POST",
-        headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      const js = await res.json().catch(() => ({}));
+      let res, js;
+      for (let t = 0; t < 3; t++) {                        // 409 = 같은 sid 에 다른 내용 — 새 sid 로 다시
+        res = await fetch((await server()) + "/api/meeting-review", { method: "POST",
+          headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        js = await res.json().catch(() => ({}));
+        if (res.status !== 409) break;
+        body.sid = sidNew();
+      }
       if (!res.ok || !js.ok) {
         say((js.error || (res.status === 429 ? "저장이 너무 잦습니다. 잠시 뒤에 다시 저장해 주십시오." : "저장하지 못했습니다.")) +
             (res.status === 400 ? "" : " 작성한 글은 이 브라우저에 보관되어 있습니다."), "err");
       } else {
-        const k = whoKey(), mine = (mineLocal[k] = mineLocal[k] || {}), at = js.received || new Date().toISOString().slice(0, 19);
+        setMyH(js.author);
+        const mine = mineLocal.s, at = js.received || new Date().toISOString().slice(0, 19);
         for (const [n, v] of Object.entries(comments)) { mine[n] = { text: v.text, received: at, deleted: !!v.deleted }; delete drafts[n]; }
-        ls.set("mtg-mine", mineLocal); saveDrafts();
+        ls.set("mtg-mine2", mineLocal); saveDrafts();
         say(okText, "ok"); ok = true;
       }
     } catch (e) {
